@@ -892,7 +892,8 @@
     }
     function renderAll() {
       applyBrand(); renderAnalysis(); renderZones(); renderPicked(); renderBatch(); renderHistory(); updateRandomLabel();
-      try { runThinkingAgent(); } catch (e) { console.warn(e); }
+      // 只刷新研判展示，不改用户已选策略
+      try { runThinkingAgent(false); } catch (e) { console.warn(e); }
     }
 
     function toggleNum(zoneKey, n) {
@@ -1206,7 +1207,7 @@
         return '<div class="agent-step"><div class="k">' + s.k + '</div><div class="v">' + s.v + '</div></div>';
       }).join("");
     }
-    function runThinkingAgent() {
+    function runThinkingAgent(applyStyle) {
       const g = GAMES[state.game];
       const an = state.analysis || analyze(state.game);
       state.analysis = an;
@@ -1250,11 +1251,13 @@
       setAgentSteps(steps);
       state.agentPrefer = prefer;
       state.agentBrief = steps.map(function (s) { return s.k + "：" + s.v; }).join("\n");
-      // sync chip UI
-      state.style = prefer;
-      el.styleChips.forEach(function (c) {
-        c.setAttribute("aria-pressed", c.dataset.style === prefer ? "true" : "false");
-      });
+      // 仅当明确要求应用研判策略时，才切换用户选中的策略
+      if (applyStyle) {
+        state.style = prefer;
+        el.styleChips.forEach(function (c) {
+          c.setAttribute("aria-pressed", c.dataset.style === prefer ? "true" : "false");
+        });
+      }
       return { prefer: prefer, steps: steps, brief: state.agentBrief };
     }
 
@@ -1296,10 +1299,10 @@
     const btnRefresh = $("btnRefreshDraw");
     if (btnRefresh) btnRefresh.addEventListener("click", () => refreshDraws(true));
     const btnAgent = $("btnAgent");
-    if (btnAgent) btnAgent.addEventListener("click", function () { runThinkingAgent(); showToast("本地研判已更新"); });
+    if (btnAgent) btnAgent.addEventListener("click", function () { runThinkingAgent(false); showToast("研判已更新（未改你的策略）"); });
     const btnAgentPick = $("btnAgentPick");
     if (btnAgentPick) btnAgentPick.addEventListener("click", function () {
-      runThinkingAgent();
+      runThinkingAgent(true); // 明确按研判切换策略后再机选
       doRandom();
     });
 
