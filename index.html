@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-brand="ssq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#c8102e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>双色球 · 大乐透 选号神器</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --dock: 84px;
+      --paper: #fffdf8;
+      --ink: #1a1523;
+      --muted: #6b7280;
+      --line: rgba(26,21,35,.08);
+      --shadow: 0 18px 50px rgba(26, 21, 35, .12);
+      --font: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, Menlo, monospace;
+      --brand: #c8102e;
+      --brand-2: #0057a8;
+      --brand-soft: #fff1f2;
+      --grad: linear-gradient(135deg, #c8102e 0%, #e11d48 42%, #0057a8 100%);
+      --ball-a: #e11d48;
+      --ball-b: #2563eb;
+      --chip-on: #c8102e;
+    }
+    html[data-brand="dlt"] {
+      --brand: #0b1f3d;
+      --brand-2: #d4a017;
+      --brand-soft: #f7f1e3;
+      --grad: linear-gradient(135deg, #0b1f3d 0%, #1a3a6b 40%, #d4a017 100%);
+      --ball-a: #c8102e;
+      --ball-b: #d4a017;
+      --chip-on: #1a3a6b;
+      --paper: #fbfaf6;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; font-family: var(--font); color: var(--ink); background: #f3f0ea; }
+    body {
+      padding: calc(12px + var(--safe-top)) 12px calc(var(--dock) + 18px + var(--safe-bottom));
+      background:
+        radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--brand) 16%, white), transparent 55%),
+        radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--brand-2) 14%, white), transparent 50%),
+        linear-gradient(180deg, #f7f4ee 0%, #efebe3 100%);
+      transition: background .35s ease;
+    }
+    .app { max-width: 430px; margin: 0 auto; }
+    .ticket {
+      position: relative; border-radius: 28px; overflow: hidden; margin-bottom: 14px;
+      box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,.6) inset; background: var(--paper);
+    }
+    .ticket-ribbon {
+      position: relative; padding: 18px 16px 16px; color: #fff; background: var(--grad); overflow: hidden;
+    }
+    .ticket-ribbon::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.2), transparent 40%),
+        repeating-linear-gradient(-12deg, transparent, transparent 10px, rgba(255,255,255,.04) 10px, rgba(255,255,255,.04) 20px);
+    }
+    .ticket-ribbon::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 14px;
+      background: radial-gradient(circle at 10px 0, transparent 9px, var(--paper) 10px) repeat-x;
+      background-size: 20px 14px; background-position: -10px bottom;
+    }
+    .brand-lockup { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; }
+    .brand-org-logo {
+      height: 36px; width: auto; max-width: min(100%, 320px);
+      object-fit: contain; object-position: left center;
+      background: rgba(255,255,255,.95); border-radius: 10px; padding: 7px 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.16);
+    }
+    html[data-brand="dlt"] .brand-org-logo { height: 32px; max-width: min(100%, 360px); background: #fff; }
+    .brand-game-row { display: flex; align-items: center; gap: 12px; }
+    .brand-game-logo {
+      width: 58px; height: 58px; border-radius: 16px; background: #fff;
+      object-fit: contain; padding: 4px; box-shadow: 0 10px 24px rgba(0,0,0,.18);
+    }
+    html[data-brand="dlt"] .brand-game-logo { width: 66px; height: 66px; padding: 2px; }
+    .brand-copy { min-width: 0; flex: 1; }
+    .org {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em; opacity: .92;
+    }
+    .org .seal {
+      width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85);
+      display: inline-grid; place-items: center; font-size: 8px; font-weight: 800;
+    }
+    .brand-name {
+      margin: 4px 0 0; font-size: 28px; line-height: 1.1; font-weight: 900;
+      letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+    .brand-en { margin-top: 3px; font-size: 11px; opacity: .85; font-family: var(--mono); letter-spacing: .16em; }
+    .official { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px; font-weight: 750; padding: 6px 10px; border-radius: 999px;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28);
+    }
+    .unofficial {
+      display: inline-flex; width: fit-content; font-size: 11px; font-weight: 750;
+      color: rgba(255,255,255,.95); background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.28); padding: 6px 10px; border-radius: 999px;
+    }
+    .ticket-body { padding: 16px 14px 14px; background: var(--paper); }
+    .switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 5px; border-radius: 18px;
+      background: #efeae1; border: 1px solid var(--line);
+    }
+    .switch-btn {
+      appearance: none; border: 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 8px; border-radius: 14px; background: transparent; color: var(--muted);
+      font: inherit; font-size: 14px; font-weight: 850;
+    }
+    .switch-btn .game-logo {
+      width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: #fff; padding: 2px;
+    }
+    .switch-btn[aria-selected="true"] {
+      background: #fff; color: var(--ink); box-shadow: 0 8px 18px rgba(26,21,35,.1);
+    }
+    html[data-brand="ssq"] .switch-btn[data-game="ssq"][aria-selected="true"] { color: #c8102e; }
+    html[data-brand="dlt"] .switch-btn[data-game="dlt"][aria-selected="true"] { color: #1a3a6b; }
+    .meta-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .meta-card {
+      background: linear-gradient(180deg, #fff, #faf7f1); border: 1px solid var(--line);
+      border-radius: 16px; padding: 10px 8px; text-align: center;
+    }
+    .meta-card b {
+      display: block; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums;
+      color: var(--brand); font-family: var(--mono);
+    }
+    html[data-brand="dlt"] .meta-card b { color: #1a3a6b; }
+    .meta-card span { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); font-weight: 650; }
+    .linkbtn {
+      appearance: none; cursor: pointer; border: 1px solid #e7e0d4; background: #fff; color: var(--ink);
+      font: inherit; font-size: 13px; font-weight: 800; padding: 10px 12px; border-radius: 12px;
+    }
+    .live-meta { font-size: 12px; color: var(--muted); margin: 8px 0 0; text-align: center; font-weight: 600; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 24px; margin-bottom: 12px;
+      box-shadow: 0 10px 30px rgba(26,21,35,.06); overflow: hidden;
+    }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 0;
+    }
+    .card-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; }
+    .card-title .mark {
+      width: 22px; height: 22px; border-radius: 50%; background: var(--grad);
+      box-shadow: 0 4px 10px color-mix(in srgb, var(--brand) 30%, transparent);
+    }
+    .card-title .mark.duo { background: linear-gradient(90deg, var(--ball-a) 50%, var(--ball-b) 50%); }
+    .badge {
+      font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 5px 8px; border-radius: 999px;
+      color: var(--brand); background: var(--brand-soft);
+      border: 1px solid color-mix(in srgb, var(--brand) 18%, white);
+    }
+    .badge.live { color: #047857; background: #d1fae5; border-color: #6ee7b7; }
+    .badge.offline { color: #b45309; background: #fef3c7; border-color: #fcd34d; }
+    .badge.loading { color: #1d4ed8; background: #dbeafe; border-color: #93c5fd; }
+    html[data-brand="dlt"] .badge { color: #1a3a6b; background: #eef2f8; border-color: rgba(26,58,107,.15); }
+    .card-body { padding: 12px 14px 14px; }
+    .submeta { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .balls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 46px; }
+    .ball {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; color: #fff;
+      position: relative; box-shadow: 0 8px 16px rgba(0,0,0,.16);
+    }
+    .ball::before {
+      content: ""; position: absolute; inset: 3px; border-radius: 50%; pointer-events: none;
+      background: linear-gradient(145deg, rgba(255,255,255,.5), transparent 45%);
+    }
+    .ball.red { background: radial-gradient(circle at 32% 28%, #ff7a88, #e11d48 52%, #9f1239); }
+    .ball.blue { background: radial-gradient(circle at 32% 28%, #7cc0ff, #1d6fd4 52%, #0b4ea2); }
+    .ball.gold { background: radial-gradient(circle at 32% 28%, #ffe08a, #e0a100 55%, #a86500); color: #3b2a00; }
+    .ball.empty {
+      background: #f3f0ea; color: #9ca3af; box-shadow: none; border: 1.5px dashed #d6d0c4; font-weight: 700;
+    }
+    .ball.empty::before { display: none; }
+    .sep {
+      width: 12px; height: 3px; border-radius: 99px;
+      background: linear-gradient(90deg, var(--ball-a), var(--ball-b)); opacity: .45;
+    }
+    .insights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .insight {
+      border-radius: 16px; padding: 11px; min-height: 84px;
+      background: linear-gradient(180deg, #fff, #faf7f1); border: 1px solid var(--line);
+    }
+    .insight.wide { grid-column: 1 / -1; min-height: 0; }
+    .insight h4 { margin: 0 0 8px; font-size: 11px; font-weight: 850; color: var(--muted); }
+    .insight .body { font-size: 12.5px; font-weight: 700; line-height: 1.45; color: #374151; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 12px; font-weight: 850; padding: 4px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .tag.hot { background: #ffe4e6; color: #be123c; }
+    .tag.cold { background: #dbeafe; color: #1d4ed8; }
+    .tag.nei { background: #fef3c7; color: #b45309; }
+    .label {
+      margin: 14px 0 8px; font-size: 12px; font-weight: 850; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      appearance: none; cursor: pointer; border: 1.5px solid #e7e0d4; background: #fff;
+      color: #4b5563; font: inherit; font-size: 13px; font-weight: 800;
+      padding: 10px 12px; border-radius: 999px; min-height: 42px;
+    }
+    .chip[aria-pressed="true"] {
+      color: #fff; border-color: transparent; background: var(--chip-on);
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--chip-on) 28%, transparent);
+    }
+    html[data-brand="ssq"] .chip.count[aria-pressed="true"] { background: linear-gradient(135deg, #0057a8, #0b4ea2); }
+    html[data-brand="ssq"] .chip.style[aria-pressed="true"] { background: linear-gradient(135deg, #e11d48, #c8102e); }
+    html[data-brand="dlt"] .chip.count[aria-pressed="true"] { background: linear-gradient(135deg, #1a3a6b, #0b1f3d); }
+    html[data-brand="dlt"] .chip.style[aria-pressed="true"] {
+      background: linear-gradient(135deg, #d4a017, #a86500); color: #2a1c00;
+    }
+    .reason {
+      margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--brand-soft);
+      border: 1px solid color-mix(in srgb, var(--brand) 12%, white);
+      font-size: 12.5px; line-height: 1.6; color: #4b5563;
+    }
+    html[data-brand="dlt"] .reason {
+      background: linear-gradient(135deg, #f7f1e3, #eef2f8); border-color: rgba(212,160,23,.2);
+    }
+    .reason b { color: var(--brand); }
+    html[data-brand="dlt"] .reason b { color: #1a3a6b; }
+    .batch { display: grid; gap: 8px; margin-top: 12px; }
+    .batch-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 12px; border-radius: 16px; background: #faf7f1; border: 1px solid var(--line);
+    }
+    .batch-item.active {
+      background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 25%, white);
+    }
+    .batch-idx { font-size: 12px; font-weight: 900; color: var(--brand); min-width: 2.8em; }
+    html[data-brand="dlt"] .batch-idx { color: #1a3a6b; }
+    .mini-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .mini {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 850; color: #fff;
+    }
+    .mini.red { background: #e11d48; }
+    .mini.blue { background: #2563eb; }
+    .mini.gold { background: #d4a017; color: #2a1c00; }
+    .zone-hd {
+      display: flex; justify-content: space-between; align-items: baseline; padding: 14px 14px 0;
+    }
+    .zone-title { font-size: 15px; font-weight: 900; }
+    .hint { padding: 6px 14px 0; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .grid-wrap { padding: 10px 12px 14px; }
+    .grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 7px; }
+    @media (min-width: 390px) { .grid { grid-template-columns: repeat(8, minmax(0,1fr)); } }
+    .num {
+      appearance: none; cursor: pointer; aspect-ratio: 1; width: 100%; min-height: 36px;
+      border-radius: 50%; border: 1.5px solid #ebe4d8; background: #fff; color: #374151;
+      font: inherit; font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; position: relative;
+    }
+    .num.on-red { color:#fff; border-color:transparent; background: radial-gradient(circle at 32% 28%, #ff7a88, #e11d48 55%, #9f1239); box-shadow:0 6px 14px rgba(225,29,72,.28); }
+    .num.on-blue { color:#fff; border-color:transparent; background: radial-gradient(circle at 32% 28%, #7cc0ff, #1d6fd4 55%, #0b4ea2); box-shadow:0 6px 14px rgba(29,111,212,.28); }
+    .num.on-gold { color:#2a1c00; border-color:transparent; background: radial-gradient(circle at 32% 28%, #ffe08a, #e0a100 55%, #a86500); box-shadow:0 6px 14px rgba(212,160,23,.28); }
+    .num.last { box-shadow: 0 0 0 2px #fff, 0 0 0 4px color-mix(in srgb, var(--brand-2) 70%, white); }
+    .num.hot::after, .num.cold::after {
+      content:""; position:absolute; right:3px; top:3px; width:6px; height:6px; border-radius:50%;
+    }
+    .num.hot::after { background:#e11d48; }
+    .num.cold::after { background:#2563eb; }
+    html[data-brand="dlt"] .num.cold::after { background:#1a3a6b; }
+    .num:disabled { opacity:.35; }
+    .hist { display:grid; gap:8px; padding:0 14px 14px; }
+    .hist-item {
+      display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;
+      padding:11px 12px; border-radius:16px; background:#faf7f1; border:1px solid var(--line);
+    }
+    .empty-note { padding:0 14px 14px; font-size:12px; color:var(--muted); }
+    .footer-note { text-align:center; font-size:11px; color:#8b8790; line-height:1.6; margin:8px 4px 0; }
+    .stamp {
+      margin:16px auto 4px; width:92px; height:92px; border-radius:50%;
+      border:3px solid color-mix(in srgb, var(--brand) 45%, transparent);
+      color: color-mix(in srgb, var(--brand) 55%, transparent);
+      display:grid; place-items:center; text-align:center; transform:rotate(-12deg); opacity:.55;
+      font-size:11px; font-weight:900; line-height:1.25; letter-spacing:.08em;
+    }
+    html[data-brand="dlt"] .stamp { border-color:rgba(212,160,23,.45); color:rgba(26,58,107,.55); }
+    .dock {
+      position:fixed; left:0; right:0; bottom:0; z-index:40;
+      padding:10px 12px calc(10px + var(--safe-bottom));
+      background: linear-gradient(180deg, transparent, rgba(243,240,234,.88) 24%, rgba(243,240,234,.98));
+    }
+    .dock-inner {
+      max-width:430px; margin:0 auto; display:grid; grid-template-columns:1.5fr .85fr .85fr; gap:8px;
+      padding:10px; border-radius:24px; background:rgba(255,255,255,.92);
+      border:1px solid rgba(255,255,255,.9); box-shadow:0 16px 40px rgba(26,21,35,.14);
+    }
+    .btn {
+      appearance:none; border:0; cursor:pointer; border-radius:16px;
+      font:inherit; font-size:14px; font-weight:900; min-height:52px; padding:12px 8px;
+    }
+    .btn:active { transform:scale(.98); }
+    .btn-primary {
+      color:#fff; background:var(--grad);
+      box-shadow:0 12px 28px color-mix(in srgb, var(--brand) 30%, transparent);
+    }
+    .btn-secondary { background:#f3f0ea; color:var(--ink); border:1px solid #e7e0d4; }
+    .toast {
+      position:fixed; left:50%; z-index:50;
+      bottom: calc(var(--dock) + 10px + var(--safe-bottom));
+      transform:translateX(-50%) translateY(8px);
+      background:var(--ink); color:#fff; padding:11px 16px; border-radius:999px;
+      font-size:13px; font-weight:800; opacity:0; pointer-events:none; transition:.2s ease;
+      max-width:88vw; box-shadow:0 12px 30px rgba(0,0,0,.25);
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="ticket">
+      <div class="ticket-ribbon">
+        <div class="brand-lockup">
+          <img class="brand-org-logo" id="orgLogo" src="brand-cwl.png" alt="中国福利彩票" />
+          <div class="brand-game-row">
+            <img class="brand-game-logo" id="brandLogo" src="brand-ssq.jpg" alt="双色球" />
+            <div class="brand-copy">
+              <div class="org"><span class="seal" id="orgSeal">福</span><span id="orgName">中国福利彩票</span></div>
+              <h1 class="brand-name" id="brandName">双色球</h1>
+              <div class="brand-en" id="brandEn">DOUBLE COLOR BALL</div>
+            </div>
+          </div>
+          <div class="official">
+            <span class="pill" id="brandTag">红球 + 蓝球</span>
+            <span class="pill">选号神器</span>
+            <span class="pill" id="brandRuleShort">6+1</span>
+          </div>
+          <div class="unofficial">非官方工具 · 商标归属发行机构 · 仅供娱乐选号</div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="switch" role="tablist" aria-label="彩种切换">
+          <button class="switch-btn" type="button" data-game="ssq" aria-selected="true">
+            <img class="game-logo" src="brand-ssq.jpg" alt="" /><span>双色球</span>
+          </button>
+          <button class="switch-btn" type="button" data-game="dlt" aria-selected="false">
+            <img class="game-logo" src="brand-dlt.png" alt="" /><span>大乐透</span>
+          </button>
+        </div>
+        <div class="meta-row">
+          <div class="meta-card"><b id="statIssue">—</b><span>上期期号</span></div>
+          <div class="meta-card"><b id="statDate">—</b><span>开奖日期</span></div>
+          <div class="meta-card"><b id="statDepth">—</b><span>分析期数</span></div>
+        </div>
+        <button class="linkbtn" type="button" id="btnRefreshDraw" style="width:100%;margin-top:10px;min-height:42px;">刷新最新开奖</button>
+        <div class="live-meta" id="liveMeta">准备联网更新…</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="mark duo"></span><span id="lastTitle">上期开奖</span></div>
+        <span class="badge loading" id="liveBadge">正在更新开奖…</span>
+      </div>
+      <div class="card-body">
+        <div class="submeta" id="lastMeta">—</div>
+        <div class="balls" id="lastBalls"></div>
+        <div class="insights">
+          <div class="insight"><h4>热号</h4><div class="body"><div class="tags" id="hotTags"></div></div></div>
+          <div class="insight"><h4>冷号</h4><div class="body"><div class="tags" id="coldTags"></div></div></div>
+          <div class="insight"><h4>邻号带</h4><div class="body"><div class="tags" id="neiTags"></div></div></div>
+          <div class="insight wide"><h4>形态研判</h4><div class="body" id="shapeText">—</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="mark"></span><span id="resultCaption">下期预测</span></div>
+        <div class="submeta" id="status" style="margin:0">待机选</div>
+      </div>
+      <div class="card-body">
+        <div class="balls" id="picked"></div>
+        <div class="reason" id="reason"><b>研判：</b>基于上期开奖与近 60 期走势生成娱乐预测。</div>
+        <div class="batch" id="batch"></div>
+        <div class="label">机选注数</div>
+        <div class="chips">
+          <button class="chip count" type="button" data-count="1" aria-pressed="true">1 注</button>
+          <button class="chip count" type="button" data-count="2" aria-pressed="false">2 注</button>
+          <button class="chip count" type="button" data-count="3" aria-pressed="false">3 注</button>
+          <button class="chip count" type="button" data-count="4" aria-pressed="false">4 注</button>
+          <button class="chip count" type="button" data-count="5" aria-pressed="false">5 注</button>
+        </div>
+        <div class="label">预测策略</div>
+        <div class="chips">
+          <button class="chip style" type="button" data-style="combo" aria-pressed="true">综合研判</button>
+          <button class="chip style" type="button" data-style="hot" aria-pressed="false">热号追踪</button>
+          <button class="chip style" type="button" data-style="cold" aria-pressed="false">冷号回补</button>
+          <button class="chip style" type="button" data-style="neighbor" aria-pressed="false">邻号延伸</button>
+          <button class="chip style" type="button" data-style="shape" aria-pressed="false">形态平衡</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="zone-hd">
+        <div class="zone-title" id="zoneATitle">红球</div>
+        <div class="submeta" id="zoneAMeta" style="margin:0">0/6</div>
+      </div>
+      <div class="hint">描边=上期开出 · 红点热号 · 蓝点冷号</div>
+      <div class="grid-wrap"><div class="grid" id="zoneA"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="zone-hd">
+        <div class="zone-title" id="zoneBTitle">蓝球</div>
+        <div class="submeta" id="zoneBMeta" style="margin:0">0/1</div>
+      </div>
+      <div class="grid-wrap"><div class="grid" id="zoneB"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="mark"></span><span>预测记录</span></div>
+        <button class="linkbtn" type="button" id="clearHistory">清空</button>
+      </div>
+      <div style="height:10px"></div>
+      <div class="hist" id="history"></div>
+      <div class="empty-note" id="historyEmpty">暂无记录</div>
+    </section>
+
+    <div class="stamp" id="stamp">福利彩票<br/>选号参考</div>
+    <p class="footer-note" id="ruleText">非官方选号工具。名称与标识归相应发行机构所有；仅供个人娱乐参考。</p>
+  </div>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <button class="btn btn-primary" type="button" id="btnRandom">机选 1 注</button>
+      <button class="btn btn-secondary" type="button" id="btnCopyAll">复制</button>
+      <button class="btn btn-secondary" type="button" id="btnClear">清空</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+  (function () {
+    const FALLBACK_HIST = {"updated_at":"2026-12-03 05:56:30","source":"500彩票网","ssq":[{"issue":"26139","date":"2026-12-03","a":[2,8,15,16,23,32],"b":[3]},{"issue":"26138","date":"2026-12-01","a":[2,14,19,21,24,27],"b":[10]},{"issue":"26137","date":"2026-11-29","a":[2,7,9,12,18,29],"b":[12]},{"issue":"26136","date":"2026-11-26","a":[9,11,22,27,30,33],"b":[5]},{"issue":"26135","date":"2026-11-24","a":[2,10,16,22,26,30],"b":[8]},{"issue":"26134","date":"2026-11-22","a":[4,5,10,17,21,32],"b":[8]},{"issue":"26133","date":"2026-11-19","a":[7,10,11,14,21,26],"b":[13]},{"issue":"26132","date":"2026-11-17","a":[5,9,13,17,18,21],"b":[11]},{"issue":"26131","date":"2026-11-15","a":[1,10,19,26,31,33],"b":[15]},{"issue":"26130","date":"2026-11-12","a":[1,2,6,16,20,28],"b":[2]},{"issue":"26129","date":"2026-11-10","a":[3,9,16,20,25,30],"b":[5]},{"issue":"26128","date":"2026-11-08","a":[5,6,10,25,27,30],"b":[11]},{"issue":"26127","date":"2026-11-05","a":[13,14,19,25,29,32],"b":[12]},{"issue":"26126","date":"2026-11-03","a":[9,10,13,22,29,32],"b":[12]},{"issue":"26125","date":"2026-11-01","a":[4,6,10,15,26,27],"b":[11]},{"issue":"26124","date":"2026-10-29","a":[3,11,17,22,23,29],"b":[9]},{"issue":"26123","date":"2026-10-27","a":[4,5,20,21,26,30],"b":[12]},{"issue":"26122","date":"2026-10-25","a":[1,2,4,17,19,30],"b":[9]},{"issue":"26121","date":"2026-10-22","a":[2,7,20,24,26,30],"b":[2]},{"issue":"26120","date":"2026-10-20","a":[13,14,16,18,20,31],"b":[3]},{"issue":"26119","date":"2026-10-18","a":[12,22,23,25,27,30],"b":[4]},{"issue":"26118","date":"2026-10-15","a":[5,21,22,23,28,31],"b":[14]},{"issue":"26117","date":"2026-10-13","a":[4,11,14,22,26,27],"b":[4]},{"issue":"26116","date":"2026-10-11","a":[10,19,24,27,28,33],"b":[12]},{"issue":"26115","date":"2026-10-08","a":[4,13,14,18,22,24],"b":[3]},{"issue":"26114","date":"2026-10-06","a":[7,18,23,24,29,31],"b":[10]},{"issue":"26113","date":"2026-09-29","a":[3,4,20,24,29,30],"b":[11]},{"issue":"26112","date":"2026-09-27","a":[1,4,11,12,17,29],"b":[11]},{"issue":"26111","date":"2026-09-24","a":[6,7,14,22,31,32],"b":[5]},{"issue":"26110","date":"2026-09-22","a":[2,5,16,19,26,32],"b":[14]}],"dlt":[{"issue":"26138","date":"2026-12-02","a":[5,6,8,17,19],"b":[6,8]},{"issue":"26137","date":"2026-11-30","a":[1,6,10,17,26],"b":[2,5]},{"issue":"26136","date":"2026-11-28","a":[1,12,24,28,32],"b":[1,8]},{"issue":"26135","date":"2026-11-25","a":[1,8,20,24,33],"b":[3,4]},{"issue":"26134","date":"2026-11-23","a":[4,15,17,24,31],"b":[6,9]},{"issue":"26133","date":"2026-11-21","a":[10,11,25,30,32],"b":[9,10]},{"issue":"26132","date":"2026-11-18","a":[2,9,16,26,35],"b":[6,11]},{"issue":"26131","date":"2026-11-16","a":[2,11,18,19,29],"b":[4,7]},{"issue":"26130","date":"2026-11-14","a":[1,7,11,27,29],"b":[2,6]},{"issue":"26129","date":"2026-11-11","a":[2,12,14,17,33],"b":[7,8]},{"issue":"26128","date":"2026-11-09","a":[3,13,20,25,34],"b":[9,12]},{"issue":"26127","date":"2026-11-07","a":[5,6,17,18,27],"b":[3,12]},{"issue":"26126","date":"2026-11-04","a":[5,11,17,25,34],"b":[4,6]},{"issue":"26125","date":"2026-11-02","a":[12,13,23,25,29],"b":[7,10]},{"issue":"26124","date":"2026-10-31","a":[12,14,18,22,27],"b":[1,9]},{"issue":"26123","date":"2026-10-28","a":[13,18,19,20,28],"b":[9,11]},{"issue":"26122","date":"2026-10-26","a":[2,14,21,22,24],"b":[2,12]},{"issue":"26121","date":"2026-10-24","a":[6,8,19,24,25],"b":[1,8]},{"issue":"26120","date":"2026-10-21","a":[1,6,10,15,32],"b":[3,4]},{"issue":"26119","date":"2026-10-19","a":[3,6,20,24,32],"b":[4,7]},{"issue":"26118","date":"2026-10-17","a":[2,9,21,26,32],"b":[6,12]},{"issue":"26117","date":"2026-10-14","a":[4,13,19,29,31],"b":[2,12]},{"issue":"26116","date":"2026-10-12","a":[9,18,22,25,35],"b":[1,10]},{"issue":"26115","date":"2026-10-10","a":[12,20,32,33,35],"b":[6,7]},{"issue":"26114","date":"2026-10-07","a":[8,12,15,29,30],"b":[9,12]},{"issue":"26113","date":"2026-10-05","a":[2,4,6,10,11],"b":[1,10]},{"issue":"26112","date":"2026-09-30","a":[1,3,5,10,22],"b":[3,9]},{"issue":"26111","date":"2026-09-28","a":[10,11,17,26,29],"b":[1,3]},{"issue":"26110","date":"2026-09-26","a":[3,24,25,26,35],"b":[7,9]},{"issue":"26109","date":"2026-09-23","a":[12,14,16,27,34],"b":[4,8]}]};
+    let HIST = {
+      updated_at: FALLBACK_HIST.updated_at || "",
+      source: "本地缓存",
+      ssq: (FALLBACK_HIST.ssq || []).slice(),
+      dlt: (FALLBACK_HIST.dlt || []).slice()
+    };
+
+    const BRAND = {
+      ssq: {
+        name: "双色球", en: "DOUBLE COLOR BALL", org: "中国福利彩票", seal: "福",
+        tag: "红球 + 蓝球", ruleShort: "6 + 1",
+        logo: "brand-ssq.jpg", orgLogo: "brand-cwl.png", orgLogoAlt: "中国福利彩票",
+        stamp: "福利彩票<br/>选号参考", theme: "#c8102e"
+      },
+      dlt: {
+        name: "超级大乐透", en: "SUPER LOTTO", org: "中国体育彩票", seal: "体",
+        tag: "小梦想 · 大乐透", ruleShort: "5 + 2",
+        logo: "brand-dlt.png", orgLogo: "brand-csl.png", orgLogoAlt: "中国体育彩票",
+        stamp: "体育彩票<br/>选号参考", theme: "#00337a"
+      }
+    };
+
+    const GAMES = {
+      ssq: {
+        name: "双色球", rule: "双色球：红 6/33 + 蓝 1/16",
+        a: { label: "红球", min: 1, max: 33, count: 6, color: "red", mid: 17 },
+        b: { label: "蓝球", min: 1, max: 16, count: 1, color: "blue", mid: 8 }
+      },
+      dlt: {
+        name: "大乐透", rule: "大乐透：前区 5/35 + 后区 2/12",
+        a: { label: "前区", min: 1, max: 35, count: 5, color: "red", mid: 18 },
+        b: { label: "后区", min: 1, max: 12, count: 2, color: "gold", mid: 6 }
+      }
+    };
+    const STYLE_LABEL = {
+      combo: "综合研判", hot: "热号追踪", cold: "冷号回补",
+      neighbor: "邻号延伸", shape: "形态平衡"
+    };
+
+    const state = {
+      game: "ssq", style: "combo", count: 1,
+      a: [], b: [], batch: [], history: [], analysis: null, lastReason: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      lastTitle: $("lastTitle"), lastMeta: $("lastMeta"), lastBalls: $("lastBalls"),
+      hotTags: $("hotTags"), coldTags: $("coldTags"), neiTags: $("neiTags"), shapeText: $("shapeText"),
+      picked: $("picked"), status: $("status"), caption: $("resultCaption"), reason: $("reason"),
+      batch: $("batch"), zoneA: $("zoneA"), zoneB: $("zoneB"),
+      zoneATitle: $("zoneATitle"), zoneBTitle: $("zoneBTitle"),
+      zoneAMeta: $("zoneAMeta"), zoneBMeta: $("zoneBMeta"),
+      history: $("history"), historyEmpty: $("historyEmpty"), ruleText: $("ruleText"),
+      toast: $("toast"), btnRandom: $("btnRandom"),
+      statIssue: $("statIssue"), statDate: $("statDate"), statDepth: $("statDepth"),
+      brandLogo: $("brandLogo"), orgLogo: $("orgLogo"), brandName: $("brandName"), brandEn: $("brandEn"),
+      orgName: $("orgName"), orgSeal: $("orgSeal"), brandTag: $("brandTag"),
+      brandRuleShort: $("brandRuleShort"), stamp: $("stamp"),
+      liveBadge: $("liveBadge"), liveMeta: $("liveMeta"),
+      tabs: document.querySelectorAll(".switch-btn"),
+      styleChips: document.querySelectorAll(".chip.style"),
+      countChips: document.querySelectorAll(".chip.count")
+    };
+    let toastTimer = null;
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function range(min, max) { const o = []; for (let i = min; i <= max; i++) o.push(i); return o; }
+    function sum(arr) { return arr.reduce((s, x) => s + x, 0); }
+    function mean(arr) { return arr.length ? sum(arr) / arr.length : 0; }
+    function getDraws(game) { return (HIST[game] || []).slice(); }
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 1600);
+    }
+    function setLiveStatus(kind, text, meta) {
+      if (el.liveBadge) {
+        el.liveBadge.classList.remove("live", "offline", "loading");
+        if (kind) el.liveBadge.classList.add(kind);
+        el.liveBadge.textContent = text;
+      }
+      if (el.liveMeta && meta != null) el.liveMeta.textContent = meta;
+    }
+
+    function applyBrand() {
+      const b = BRAND[state.game];
+      document.documentElement.setAttribute("data-brand", state.game);
+      el.brandLogo.src = b.logo;
+      el.brandLogo.alt = b.name;
+      if (el.orgLogo) { el.orgLogo.src = b.orgLogo; el.orgLogo.alt = b.orgLogoAlt || b.org; }
+      el.brandName.textContent = b.name;
+      el.brandEn.textContent = b.en;
+      el.orgName.textContent = b.org;
+      el.orgSeal.textContent = b.seal;
+      el.brandTag.textContent = b.tag;
+      el.brandRuleShort.textContent = b.ruleShort;
+      el.stamp.innerHTML = b.stamp;
+      const theme = document.querySelector('meta[name="theme-color"]');
+      if (theme) theme.setAttribute("content", b.theme);
+      document.title = b.name + " · 选号神器（非官方）";
+    }
+
+    function analyze(gameKey) {
+      const g = GAMES[gameKey];
+      const draws = getDraws(gameKey);
+      if (!draws.length) return null;
+      const last = draws[0];
+      const windowN = Math.min(30, draws.length);
+      function zoneStats(key, zone) {
+        const freq = {}, miss = {};
+        for (let n = zone.min; n <= zone.max; n++) { freq[n] = 0; miss[n] = draws.length; }
+        draws.forEach((d, idx) => {
+          (d[key] || []).forEach((n) => {
+            if (n >= zone.min && n <= zone.max) {
+              if (idx < windowN) freq[n] += 1;
+              if (miss[n] === draws.length) miss[n] = idx;
+            }
+          });
+        });
+        const nums = range(zone.min, zone.max);
+        const hot = nums.slice().sort((a, b) => freq[b] - freq[a] || a - b).slice(0, 8);
+        const cold = nums.slice().sort((a, b) => miss[b] - miss[a] || a - b).slice(0, 8);
+        const lastSet = last[key] || [];
+        const neighbors = [];
+        lastSet.forEach((n) => {
+          if (n - 1 >= zone.min) neighbors.push(n - 1);
+          neighbors.push(n);
+          if (n + 1 <= zone.max) neighbors.push(n + 1);
+        });
+        return { freq, miss, hot, cold, nei: Array.from(new Set(neighbors)).sort((a,b)=>a-b), lastSet };
+      }
+      const A = zoneStats("a", g.a), B = zoneStats("b", g.b);
+      const lastA = last.a.slice().sort((a,b)=>a-b);
+      const odd = lastA.filter((n) => n % 2 === 1).length;
+      const even = lastA.length - odd;
+      const big = lastA.filter((n) => n > g.a.mid).length;
+      const small = lastA.length - big;
+      const span = lastA[lastA.length - 1] - lastA[0];
+      const s = sum(lastA);
+      const avgSum = mean(draws.slice(0, windowN).map((d) => sum(d.a)));
+      return {
+        last, windowN, A, B,
+        shape: {
+          odd, even, big, small, span, sum: s, avgSum,
+          nextOddBias: odd > even + 1 ? -1 : even > odd + 1 ? 1 : 0,
+          nextBigBias: big > small + 1 ? -1 : small > big + 1 ? 1 : 0,
+          sumBias: s > avgSum + 8 ? -1 : s < avgSum - 8 ? 1 : 0
+        }
+      };
+    }
+
+    function weightedPick(pool, count, weightFn, opts) {
+      opts = opts || {};
+      const preferParity = opts.preferParity;
+      const preferSize = opts.preferSize;
+      const sumBias = opts.sumBias || 0;
+      const remaining = pool.map((n) => ({ n, w: Math.max(0.0001, weightFn(n)) }));
+      const picked = [];
+      function scoreExtra(n, current) {
+        let bonus = 1;
+        const trial = current.concat([n]);
+        if (preferParity) {
+          const odd = trial.filter((x) => x % 2 === 1).length;
+          const need = preferParity.odd;
+          const remainSlots = count - trial.length;
+          if (odd > need) bonus *= 0.25;
+          if (n % 2 === 1 && odd < need && need - odd >= remainSlots) bonus *= 1.35;
+          if (n % 2 === 0 && (trial.length - odd) > (count - need)) bonus *= 0.25;
+        }
+        if (preferSize) {
+          const big = trial.filter((x) => x > preferSize.mid).length;
+          const need = preferSize.big;
+          if (big > need) bonus *= 0.3;
+          if (n > preferSize.mid && big < need) bonus *= 1.25;
+          if (n <= preferSize.mid && (trial.length - big) > (count - need)) bonus *= 0.3;
+          if (sumBias < 0 && n > preferSize.mid) bonus *= 0.85;
+          if (sumBias > 0 && n <= preferSize.mid) bonus *= 0.85;
+          if (sumBias < 0 && n <= preferSize.mid) bonus *= 1.1;
+          if (sumBias > 0 && n > preferSize.mid) bonus *= 1.1;
+        }
+        return bonus;
+      }
+      while (picked.length < count && remaining.length) {
+        const weights = remaining.map((it) => ({ n: it.n, w: it.w * scoreExtra(it.n, picked) }));
+        const total = weights.reduce((s, x) => s + x.w, 0);
+        let r = Math.random() * total, idx = 0;
+        for (let i = 0; i < weights.length; i++) { r -= weights[i].w; if (r <= 0) { idx = i; break; } }
+        const chosen = weights[idx].n;
+        picked.push(chosen);
+        remaining.splice(remaining.findIndex((x) => x.n === chosen), 1);
+      }
+      return picked.sort((a,b)=>a-b);
+    }
+
+    function weightFor(style, n, zoneKey, analysis) {
+      const Z = analysis[zoneKey === "a" ? "A" : "B"];
+      const freq = Z.freq[n] || 0, miss = Z.miss[n] || 0;
+      const lastHit = Z.lastSet.includes(n), isNei = Z.nei.includes(n);
+      const maxF = Math.max.apply(null, Object.values(Z.freq)) || 1;
+      const maxM = Math.max.apply(null, Object.values(Z.miss)) || 1;
+      const hotScore = freq / maxF, coldScore = miss / maxM;
+      let w = 0.35;
+      if (style === "hot") w = 0.25 + hotScore * 2.2 + (lastHit ? 0.35 : 0);
+      else if (style === "cold") w = 0.2 + coldScore * 2.4 - (lastHit ? 0.5 : 0);
+      else if (style === "neighbor") w = 0.3 + (isNei ? 1.8 : 0.15) + hotScore * 0.4 + (lastHit ? 0.5 : 0);
+      else if (style === "shape") { w = 0.5 + hotScore * 0.6 + coldScore * 0.5; if (lastHit) w *= 0.7; }
+      else {
+        w = 0.35 + hotScore * 0.9 + coldScore * 0.85 + (isNei ? 0.7 : 0) + (lastHit ? 0.25 : 0);
+        if (miss >= 12) w += 0.45;
+        if (freq >= maxF - 1 && !lastHit) w += 0.25;
+      }
+      w *= 0.92 + Math.random() * 0.16;
+      return Math.max(0.02, w);
+    }
+
+    function generateOne(gameKey, style) {
+      const g = GAMES[gameKey];
+      const analysis = state.analysis || analyze(gameKey);
+      if (!analysis) return { a: [], b: [], reason: "暂无开奖数据" };
+      const shape = analysis.shape;
+      const oddTarget = Math.max(0, Math.min(g.a.count, Math.round(g.a.count / 2 + (shape.nextOddBias || 0))));
+      const bigTarget = Math.max(0, Math.min(g.a.count, Math.round(g.a.count / 2 + (shape.nextBigBias || 0))));
+      const a = weightedPick(range(g.a.min, g.a.max), g.a.count, (n) => weightFor(style, n, "a", analysis), {
+        preferParity: (style === "shape" || style === "combo") ? { odd: oddTarget } : null,
+        preferSize: { big: (style === "shape" || style === "combo") ? bigTarget : Math.ceil(g.a.count / 2), mid: g.a.mid },
+        sumBias: shape.sumBias
+      });
+      const b = weightedPick(range(g.b.min, g.b.max), g.b.count, (n) => weightFor(style, n, "b", analysis), {});
+      const last = analysis.last;
+      const reasons = [];
+      reasons.push("参考上期 " + last.issue + "（" + last.date + "）" + last.a.map(pad).join(" ") + " + " + last.b.map(pad).join(" "));
+      if (style === "hot") reasons.push("偏选近" + analysis.windowN + "期热号");
+      if (style === "cold") reasons.push("偏选遗漏较久冷号");
+      if (style === "neighbor") reasons.push("围绕上期号及 ±1 邻号");
+      if (style === "shape") reasons.push("按奇偶/大小失衡做反向平衡");
+      if (style === "combo") reasons.push("综合热度、遗漏、邻号与形态回归");
+      const hitHot = a.filter((n) => analysis.A.hot.slice(0, 6).includes(n)).length;
+      const hitCold = a.filter((n) => analysis.A.cold.slice(0, 6).includes(n)).length;
+      const hitNei = a.filter((n) => analysis.A.nei.includes(n)).length;
+      reasons.push("热" + hitHot + " 冷" + hitCold + " 邻" + hitNei + " · 和值" + sum(a) + "（近均" + Math.round(analysis.shape.avgSum) + "）");
+      return { a, b, reason: reasons.join("。") + "。" };
+    }
+
+    function isComplete() {
+      const g = GAMES[state.game];
+      return state.a.length === g.a.count && state.b.length === g.b.count;
+    }
+    function formatTicket(ticket, gameKey) {
+      const g = GAMES[gameKey || state.game];
+      return g.name + " " + ticket.a.map(pad).join(" ") + " + " + ticket.b.map(pad).join(" ");
+    }
+    function ballClass(color, empty) {
+      if (empty) return "ball empty";
+      return "ball " + (color === "blue" ? "blue" : color === "gold" ? "gold" : "red");
+    }
+    function miniClass(color) {
+      return "mini " + (color === "blue" ? "blue" : color === "gold" ? "gold" : "red");
+    }
+    function renderTags(container, nums, cls) {
+      container.replaceChildren(...nums.slice(0, 8).map((n) => {
+        const s = document.createElement("span");
+        s.className = "tag " + cls; s.textContent = pad(n); return s;
+      }));
+    }
+
+    function renderAnalysis() {
+      const g = GAMES[state.game];
+      const an = analyze(state.game);
+      state.analysis = an;
+      if (!an) { el.lastMeta.textContent = "暂无开奖数据"; return; }
+      const last = an.last;
+      el.lastTitle.textContent = g.name + "上期开奖";
+      el.lastMeta.textContent = "第 " + last.issue + " 期 · " + last.date;
+      el.statIssue.textContent = last.issue;
+      el.statDate.textContent = last.date.slice(5);
+      el.statDepth.textContent = String(getDraws(state.game).length);
+      const nodes = [];
+      last.a.forEach((n) => { const s = document.createElement("span"); s.className = ballClass(g.a.color); s.textContent = pad(n); nodes.push(s); });
+      const sep = document.createElement("span"); sep.className = "sep"; nodes.push(sep);
+      last.b.forEach((n) => { const s = document.createElement("span"); s.className = ballClass(g.b.color); s.textContent = pad(n); nodes.push(s); });
+      el.lastBalls.replaceChildren(...nodes);
+      renderTags(el.hotTags, an.A.hot, "hot");
+      renderTags(el.coldTags, an.A.cold, "cold");
+      renderTags(el.neiTags, an.A.nei, "nei");
+      const sh = an.shape;
+      const biasOdd = sh.nextOddBias > 0 ? "下期偏奇数" : sh.nextOddBias < 0 ? "下期偏偶数" : "奇偶均衡";
+      const biasSize = sh.nextBigBias > 0 ? "偏大号" : sh.nextBigBias < 0 ? "偏小号" : "大小均衡";
+      const biasSum = sh.sumBias > 0 ? "和值望回升" : sh.sumBias < 0 ? "和值望回落" : "和值近均值";
+      el.shapeText.textContent = "奇" + sh.odd + "偶" + sh.even + " · 大" + sh.big + "小" + sh.small + " · 跨度" + sh.span + " · 和值" + sh.sum + "（近均" + Math.round(sh.avgSum) + "） · " + biasOdd + " / " + biasSize + " / " + biasSum;
+      el.ruleText.textContent = g.rule + " · 数据 " + (HIST.updated_at || "") + " · 近" + getDraws(state.game).length + "期 · 非官方娱乐工具，商标归发行机构所有。";
+      el.caption.textContent = g.name + "下期预测";
+    }
+
+    function renderPicked() {
+      const g = GAMES[state.game];
+      const nodes = [];
+      for (let i = 0; i < g.a.count; i++) {
+        const n = state.a[i];
+        const s = document.createElement("span");
+        s.className = ballClass(g.a.color, n == null);
+        s.textContent = n == null ? "·" : pad(n);
+        nodes.push(s);
+      }
+      const sep = document.createElement("span"); sep.className = "sep"; nodes.push(sep);
+      for (let i = 0; i < g.b.count; i++) {
+        const n = state.b[i];
+        const s = document.createElement("span");
+        s.className = ballClass(g.b.color, n == null);
+        s.textContent = n == null ? "·" : pad(n);
+        nodes.push(s);
+      }
+      el.picked.replaceChildren(...nodes);
+      el.zoneAMeta.textContent = state.a.length + "/" + g.a.count;
+      el.zoneBMeta.textContent = state.b.length + "/" + g.b.count;
+      if (state.lastReason) el.reason.innerHTML = "<b>研判：</b>" + state.lastReason;
+      if (isComplete()) el.status.textContent = "可复制";
+      else if (!state.a.length && !state.b.length) el.status.textContent = "待机选";
+      else el.status.textContent = "手选中";
+    }
+
+    function renderZones() {
+      const g = GAMES[state.game];
+      const an = state.analysis || analyze(state.game);
+      el.zoneATitle.textContent = g.a.label + " " + g.a.min + "–" + g.a.max;
+      el.zoneBTitle.textContent = g.b.label + " " + g.b.min + "–" + g.b.max;
+      function fill(container, zone, selected, color, Z) {
+        const frag = document.createDocumentFragment();
+        const full = selected.length >= zone.count;
+        const hotTop = new Set((Z && Z.hot || []).slice(0, 6));
+        const coldTop = new Set((Z && Z.cold || []).slice(0, 6));
+        const lastSet = new Set((Z && Z.lastSet) || []);
+        for (let n = zone.min; n <= zone.max; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "num"; btn.textContent = pad(n); btn.dataset.n = String(n);
+          const on = selected.includes(n);
+          if (on) btn.classList.add(color === "blue" ? "on-blue" : color === "gold" ? "on-gold" : "on-red");
+          if (lastSet.has(n)) btn.classList.add("last");
+          if (hotTop.has(n)) btn.classList.add("hot");
+          else if (coldTop.has(n)) btn.classList.add("cold");
+          if (!on && full) btn.disabled = true;
+          frag.appendChild(btn);
+        }
+        container.replaceChildren(frag);
+      }
+      fill(el.zoneA, g.a, state.a, g.a.color, an && an.A);
+      fill(el.zoneB, g.b, state.b, g.b.color, an && an.B);
+    }
+
+    function renderBatch() {
+      if (!state.batch.length || state.batch.length < 2) { el.batch.replaceChildren(); return; }
+      const g = GAMES[state.game];
+      const frag = document.createDocumentFragment();
+      state.batch.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "batch-item" + (idx === state.batch.length - 1 ? " active" : "");
+        const left = document.createElement("div"); left.className = "mini-row";
+        const lab = document.createElement("span"); lab.className = "batch-idx"; lab.textContent = (idx + 1) + "注";
+        left.appendChild(lab);
+        item.a.forEach((n) => { const s = document.createElement("span"); s.className = miniClass(g.a.color); s.textContent = pad(n); left.appendChild(s); });
+        const sep = document.createElement("span"); sep.className = "sep"; left.appendChild(sep);
+        item.b.forEach((n) => { const s = document.createElement("span"); s.className = miniClass(g.b.color); s.textContent = pad(n); left.appendChild(s); });
+        const actions = document.createElement("div"); actions.style.display = "flex"; actions.style.gap = "6px";
+        const useBtn = document.createElement("button"); useBtn.type = "button"; useBtn.className = "linkbtn"; useBtn.textContent = "选用";
+        useBtn.onclick = () => {
+          state.a = item.a.slice(); state.b = item.b.slice(); state.lastReason = item.reason || state.lastReason;
+          renderPicked(); renderZones();
+          Array.from(el.batch.children).forEach((c, i) => c.classList.toggle("active", i === idx));
+          showToast("已选用第" + (idx + 1) + "注");
+        };
+        const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "linkbtn"; copyBtn.textContent = "复制";
+        copyBtn.onclick = () => copyText(formatTicket(item), "已复制第" + (idx + 1) + "注");
+        actions.appendChild(useBtn); actions.appendChild(copyBtn);
+        row.appendChild(left); row.appendChild(actions); frag.appendChild(row);
+      });
+      el.batch.replaceChildren(frag);
+    }
+
+    function renderHistory() {
+      if (!state.history.length) {
+        el.history.replaceChildren(); el.historyEmpty.classList.remove("hidden"); return;
+      }
+      el.historyEmpty.classList.add("hidden");
+      const frag = document.createDocumentFragment();
+      state.history.slice(0, 10).forEach((item) => {
+        const g = GAMES[item.game];
+        const row = document.createElement("div"); row.className = "hist-item";
+        const nums = document.createElement("div"); nums.className = "mini-row";
+        item.a.forEach((n) => { const s = document.createElement("span"); s.className = miniClass(g.a.color); s.textContent = pad(n); nums.appendChild(s); });
+        const sep = document.createElement("span"); sep.className = "sep"; nums.appendChild(sep);
+        item.b.forEach((n) => { const s = document.createElement("span"); s.className = miniClass(g.b.color); s.textContent = pad(n); nums.appendChild(s); });
+        const meta = document.createElement("div"); meta.className = "submeta"; meta.style.margin = "0";
+        meta.textContent = g.name + " · " + (STYLE_LABEL[item.style] || "") + " · " + item.time;
+        const useBtn = document.createElement("button"); useBtn.type = "button"; useBtn.className = "linkbtn"; useBtn.textContent = "选用";
+        useBtn.onclick = () => {
+          state.game = item.game; state.a = item.a.slice(); state.b = item.b.slice();
+          state.lastReason = item.reason || ""; syncTabs(); applyBrand(); renderAll(); showToast("已选用");
+        };
+        row.appendChild(nums); row.appendChild(meta); row.appendChild(useBtn); frag.appendChild(row);
+      });
+      el.history.replaceChildren(frag);
+    }
+
+    function updateRandomLabel() { el.btnRandom.textContent = "机选 " + state.count + " 注"; }
+    function syncTabs() {
+      el.tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.game === state.game ? "true" : "false"));
+    }
+    function renderAll() {
+      applyBrand(); renderAnalysis(); renderZones(); renderPicked(); renderBatch(); renderHistory(); updateRandomLabel();
+    }
+
+    function toggleNum(zoneKey, n) {
+      const g = GAMES[state.game];
+      const zone = g[zoneKey];
+      const list = state[zoneKey];
+      const idx = list.indexOf(n);
+      if (idx >= 0) list.splice(idx, 1);
+      else {
+        if (list.length >= zone.count) { showToast(zone.label + "最多 " + zone.count + " 个"); return; }
+        list.push(n); list.sort((a,b)=>a-b);
+      }
+      state.lastReason = "已手选微调。";
+      renderZones(); renderPicked();
+    }
+
+    function pushHistory(ticket) {
+      const time = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      state.history.unshift({ game: state.game, style: state.style, a: ticket.a.slice(), b: ticket.b.slice(), reason: ticket.reason, time });
+      if (state.history.length > 30) state.history.length = 30;
+      try { localStorage.setItem("lottery_miniapp_hist_v2", JSON.stringify(state.history.slice(0, 20))); } catch (e) {}
+    }
+
+    function doRandom() {
+      const count = state.count || 1;
+      const tickets = [];
+      const seen = new Set();
+      let guard = 0;
+      while (tickets.length < count && guard < count * 12) {
+        guard++;
+        const t = generateOne(state.game, state.style);
+        const key = t.a.join("-") + "|" + t.b.join("-");
+        if (seen.has(key)) continue;
+        seen.add(key); tickets.push(t); pushHistory(t);
+      }
+      state.batch = tickets.map((t) => ({ a: t.a.slice(), b: t.b.slice(), reason: t.reason }));
+      const last = tickets[tickets.length - 1];
+      state.a = last.a.slice(); state.b = last.b.slice();
+      state.lastReason = count === 1 ? last.reason
+        : ("已按「" + STYLE_LABEL[state.style] + "」生成 " + tickets.length + " 注，可在下方逐注选用。");
+      renderAll();
+      showToast("已生成 " + tickets.length + " 注");
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+    }
+    function copyText(text, okMsg) {
+      const done = () => showToast(okMsg || "已复制");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    }
+    function copyAll() {
+      const list = state.batch.length ? state.batch : (isComplete() ? [{ a: state.a, b: state.b }] : []);
+      if (!list.length) { showToast("请先机选"); return; }
+      const lines = list.map((t, i) => (list.length > 1 ? ("第" + (i + 1) + "注 ") : "") + formatTicket(t));
+      copyText(lines.join("\n"), "已复制 " + list.length + " 注");
+    }
+
+
+    // ---- live fetch ----
+    function toInt(v) {
+      const n = parseInt(String(v).replace(/\D/g, ""), 10);
+      return Number.isFinite(n) ? n : null;
+    }
+    function normalizeList(rows, kind) {
+      const out = [];
+      const seen = new Set();
+      (rows || []).forEach((r) => {
+        if (!r || !r.issue || !r.a || !r.b) return;
+        if (seen.has(String(r.issue))) return;
+        const a = r.a.map(toInt).filter((x) => x != null);
+        const b = r.b.map(toInt).filter((x) => x != null);
+        if (kind === "ssq") {
+          if (a.length !== 6 || b.length !== 1) return;
+          if (!a.every((x) => x >= 1 && x <= 33) || b[0] < 1 || b[0] > 16) return;
+        } else {
+          if (a.length !== 5 || b.length !== 2) return;
+          if (!a.every((x) => x >= 1 && x <= 35) || !b.every((x) => x >= 1 && x <= 12)) return;
+        }
+        seen.add(String(r.issue));
+        out.push({
+          issue: String(r.issue),
+          date: r.date || "",
+          a: a.slice().sort((x, y) => x - y),
+          b: b.slice().sort((x, y) => x - y)
+        });
+      });
+      out.sort((p, q) => String(q.issue).localeCompare(String(p.issue), "en", { numeric: true }));
+      return out;
+    }
+    function parseHuiniao(json, kind) {
+      const list = (((json || {}).data || {}).data || {}).list
+        || ((json || {}).data || {}).list
+        || [];
+      const rows = list.map((row) => {
+        const nums = [row.one, row.two, row.three, row.four, row.five, row.six, row.seven]
+          .map(toInt).filter((x) => x != null);
+        const issue = row.code || row.issue;
+        const date = row.day || String(row.open_time || "").slice(0, 10);
+        if (kind === "ssq") return { issue, date, a: nums.slice(0, 6), b: nums.slice(6, 7) };
+        return { issue, date, a: nums.slice(0, 5), b: nums.slice(5, 7) };
+      });
+      return normalizeList(rows, kind);
+    }
+    function parse500Html(htmlText, kind) {
+      const rows = [];
+      const re = /<tr class="t_tr1">([\s\S]*?)<\/tr>/g;
+      let m;
+      while ((m = re.exec(String(htmlText || "")))) {
+        const chunk = m[1].replace(/<!--[\s\S]*?-->/g, "");
+        const issueM = chunk.match(/>(\d{5,7})<\/td>/);
+        if (!issueM) continue;
+        const issue = issueM[1];
+        const dateM = chunk.match(/(\d{4}-\d{2}-\d{2})/);
+        if (kind === "ssq") {
+          const reds = Array.from(chunk.matchAll(/class="t_cfont2">(\d{1,2})<\/td>/g)).map((x) => toInt(x[1]));
+          const blues = Array.from(chunk.matchAll(/class="t_cfont4">(\d{1,2})<\/td>/g)).map((x) => toInt(x[1]));
+          if (reds.length >= 6 && blues.length >= 1) {
+            rows.push({ issue, date: dateM ? dateM[1] : "", a: reds.slice(0, 6), b: [blues[0]] });
+          }
+        } else {
+          const front = Array.from(chunk.matchAll(/class="cfont2">(\d{1,2})<\/td>/g)).map((x) => toInt(x[1]));
+          const back = Array.from(chunk.matchAll(/class="cfont4">(\d{1,2})<\/td>/g)).map((x) => toInt(x[1]));
+          if (front.length >= 5 && back.length >= 2) {
+            rows.push({ issue, date: dateM ? dateM[1] : "", a: front.slice(0, 5), b: back.slice(0, 2) });
+          }
+        }
+      }
+      return normalizeList(rows, kind);
+    }
+    function parsePlainTable(text, kind) {
+      const rows = [];
+      String(text || "").split(/\r?\n/).forEach((line0) => {
+        const line = line0.trim();
+        if (!line) return;
+        const parts = line.split(/\t+|\s{2,}|\s*\|\s*/).map((x) => x.trim()).filter(Boolean);
+        let idx = -1;
+        for (let p = 0; p < parts.length; p++) {
+          if (/^\d{5}$/.test(parts[p])) { idx = p; break; }
+        }
+        if (idx < 0) return;
+        const issue = parts[idx];
+        const nums = [];
+        for (let p = idx + 1; p < parts.length; p++) {
+          if (/^\d{1,2}$/.test(parts[p])) nums.push(toInt(parts[p]));
+          else if (/^\d{4}-\d{2}-\d{2}$/.test(parts[p])) break;
+        }
+        const dateM = line.match(/(\d{4}-\d{2}-\d{2})/);
+        const date = dateM ? dateM[1] : "";
+        if (kind === "ssq" && nums.length >= 7) rows.push({ issue, date, a: nums.slice(0, 6), b: [nums[6]] });
+        if (kind === "dlt" && nums.length >= 7) rows.push({ issue, date, a: nums.slice(0, 5), b: nums.slice(5, 7) });
+      });
+      return normalizeList(rows, kind);
+    }
+    function parseAnyPayload(payload, kind) {
+      if (payload == null) return [];
+      if (typeof payload === "string") {
+        const s = payload.trim();
+        if (s.startsWith("{") || s.startsWith("[")) {
+          try { return parseAnyPayload(JSON.parse(s), kind); } catch (e) {}
+        }
+        if (s.indexOf("t_tr1") >= 0 || s.indexOf("t_cfont") >= 0 || s.indexOf("tdata") >= 0) {
+          const rows = parse500Html(s, kind);
+          if (rows.length) return rows;
+        }
+        return parsePlainTable(s, kind);
+      }
+      if (typeof payload === "object") {
+        if (Array.isArray(payload[kind])) return normalizeList(payload[kind], kind);
+        if (payload.data && Array.isArray(payload.data[kind])) return normalizeList(payload.data[kind], kind);
+        if (payload.ssq || payload.dlt) {
+          if (Array.isArray(payload[kind])) return normalizeList(payload[kind], kind);
+        }
+        if (payload.data && (payload.data.text || payload.data.content)) {
+          return parsePlainTable(payload.data.text || payload.data.content, kind);
+        }
+        if (payload.text || payload.content) return parsePlainTable(payload.text || payload.content, kind);
+        if (payload.contents) return parseAnyPayload(payload.contents, kind);
+        const h = parseHuiniao(payload, kind);
+        if (h.length) return h;
+      }
+      return [];
+    }
+    async function fetchRaw(url, timeoutMs, headers) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 15000);
+      try {
+        const res = await fetch(url, {
+          method: "GET",
+          signal: ctrl.signal,
+          cache: "no-store",
+          mode: "cors",
+          headers: headers || { "Accept": "application/json,text/plain,text/html,*/*" }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const t = text.trim();
+        if (t.startsWith("{") || t.startsWith("[")) {
+          try { return { type: "json", data: JSON.parse(text) }; } catch (e) {}
+        }
+        return { type: "text", data: text };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    function sourceUrls(kind) {
+      const chart = kind === "ssq"
+        ? "https://datachart.500.com/ssq/history/newinc/history.php?limit=50&sort=0"
+        : "https://datachart.500.com/dlt/history/newinc/history.php?limit=50&sort=0";
+      const huiniao = "https://api.huiniao.top/interface/home/lotteryHistory?type=" + kind + "&page=1&limit=50";
+      const enc = encodeURIComponent;
+      return [
+        { url: "./draws.json", label: "本地数据文件", headers: { "Accept": "application/json" } },
+        { url: "draws.json", label: "本地数据文件", headers: { "Accept": "application/json" } },
+        { url: "https://r.jina.ai/" + chart, label: "开奖通道A", headers: { "Accept": "application/json" } },
+        { url: "https://r.jina.ai/http://" + chart.replace(/^https?:\/\//, ""), label: "开奖通道A2", headers: { "Accept": "application/json" } },
+        { url: chart, label: "500彩票网", headers: { "Accept": "text/html,*/*" } },
+        { url: huiniao, label: "开奖接口", headers: { "Accept": "application/json" } },
+        { url: "https://api.allorigins.win/raw?url=" + enc(chart), label: "代理500", headers: { "Accept": "*/*" } },
+        { url: "https://api.allorigins.win/get?url=" + enc(chart), label: "代理500B", headers: { "Accept": "application/json" } },
+        { url: "https://api.allorigins.win/raw?url=" + enc(huiniao), label: "代理接口", headers: { "Accept": "*/*" } },
+        { url: "https://corsproxy.io/?" + enc(chart), label: "代理C", headers: { "Accept": "*/*" } },
+        { url: "https://api.codetabs.com/v1/proxy?quest=" + enc(chart), label: "代理D", headers: { "Accept": "*/*" } }
+      ];
+    }
+    async function loadGameHistory(kind) {
+      const errors = [];
+      const list = sourceUrls(kind);
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        try {
+          const r = await fetchRaw(item.url, 14000, item.headers);
+          let payload = r.data;
+          if (payload && typeof payload === "object" && payload.contents) payload = payload.contents;
+          const rows = parseAnyPayload(payload, kind);
+          if (rows.length) return { rows: rows, source: item.label };
+          errors.push(item.label + ":empty");
+        } catch (e) {
+          errors.push(item.label + ":" + (e && e.message ? e.message : e));
+        }
+      }
+      throw new Error(errors.slice(0, 5).join(" | ") || "no source");
+    }
+    async function refreshDraws(manual) {
+      const btn = document.getElementById("btnRefreshDraw");
+      if (btn) { btn.disabled = true; btn.textContent = "刷新中…"; }
+      setLiveStatus("loading", manual ? "正在刷新…" : "正在更新开奖…", "多通道拉取最新开奖中");
+      try {
+        const results = await Promise.allSettled([loadGameHistory("ssq"), loadGameHistory("dlt")]);
+        const ssqPack = results[0].status === "fulfilled" ? results[0].value : null;
+        const dltPack = results[1].status === "fulfilled" ? results[1].value : null;
+        if (!ssqPack && !dltPack) {
+          const e1 = results[0].status === "rejected" ? String(results[0].reason && results[0].reason.message || results[0].reason) : "";
+          const e2 = results[1].status === "rejected" ? String(results[1].reason && results[1].reason.message || results[1].reason) : "";
+          throw new Error((e1 + " ; " + e2).trim());
+        }
+        const oldIssue = (HIST[state.game] && HIST[state.game][0] && HIST[state.game][0].issue) || "";
+        HIST = {
+          updated_at: new Date().toISOString().slice(0, 19).replace("T", " "),
+          source: [ssqPack && ssqPack.source, dltPack && dltPack.source].filter(Boolean)
+            .filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" + ") || "联网",
+          ssq: ssqPack ? ssqPack.rows.slice(0, 60) : (HIST.ssq || []).slice(),
+          dlt: dltPack ? dltPack.rows.slice(0, 60) : (HIST.dlt || []).slice()
+        };
+        try { localStorage.setItem("lottery_miniapp_live_hist_v1", JSON.stringify(HIST)); } catch (e) {}
+        state.analysis = null;
+        renderAll();
+        const cur = (HIST[state.game] || [])[0];
+        const partial = (!ssqPack || !dltPack) ? "（部分成功）" : "";
+        setLiveStatus(
+          "live",
+          "已联网更新" + partial,
+          cur ? ("上期 " + cur.issue + " · " + cur.date + " · " + HIST.source + " · " + HIST.updated_at) : (HIST.source + " · " + HIST.updated_at)
+        );
+        if (manual) {
+          if (cur && oldIssue && cur.issue !== oldIssue) showToast("已更新到第 " + cur.issue + " 期");
+          else showToast("开奖数据已刷新");
+        }
+      } catch (e) {
+        const cur = (HIST[state.game] || [])[0];
+        const msg = String(e && e.message ? e.message : e);
+        setLiveStatus(
+          "offline",
+          "离线缓存",
+          "刷新失败，仍显示" + (HIST.source || "本地") +
+            (cur ? (" · 上期 " + cur.issue + "（" + cur.date + "）") : "") +
+            "。可双击「打开并刷新开奖.command」更新。 " + msg.slice(0, 60)
+        );
+        if (manual) showToast("网页直连失败，请用「打开并刷新开奖」");
+        console.warn("refresh failed", e);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "刷新最新开奖"; }
+      }
+    }
+
+
+    el.tabs.forEach((tab) => tab.addEventListener("click", () => {
+      if (tab.dataset.game === state.game) return;
+      state.game = tab.dataset.game; state.a = []; state.b = []; state.batch = [];
+      state.lastReason = "已切换到" + BRAND[state.game].name + "。";
+      syncTabs(); renderAll(); showToast(BRAND[state.game].name);
+    }));
+    el.styleChips.forEach((chip) => chip.addEventListener("click", () => {
+      state.style = chip.dataset.style;
+      el.styleChips.forEach((c) => c.setAttribute("aria-pressed", c === chip ? "true" : "false"));
+      showToast(STYLE_LABEL[state.style]);
+    }));
+    el.countChips.forEach((chip) => chip.addEventListener("click", () => {
+      state.count = Number(chip.dataset.count) || 1;
+      el.countChips.forEach((c) => c.setAttribute("aria-pressed", c === chip ? "true" : "false"));
+      updateRandomLabel();
+    }));
+    el.zoneA.addEventListener("click", (e) => {
+      const btn = e.target.closest(".num"); if (!btn || btn.disabled) return;
+      toggleNum("a", Number(btn.dataset.n));
+    });
+    el.zoneB.addEventListener("click", (e) => {
+      const btn = e.target.closest(".num"); if (!btn || btn.disabled) return;
+      toggleNum("b", Number(btn.dataset.n));
+    });
+    $("btnRandom").addEventListener("click", doRandom);
+    $("btnCopyAll").addEventListener("click", copyAll);
+    $("btnClear").addEventListener("click", () => {
+      state.a = []; state.b = []; state.batch = [];
+      state.lastReason = "已清空。"; renderAll(); showToast("已清空");
+    });
+    $("clearHistory").addEventListener("click", () => {
+      state.history = [];
+      try { localStorage.removeItem("lottery_miniapp_hist_v2"); } catch (e) {}
+      renderHistory(); showToast("记录已清空");
+    });
+    const btnRefresh = $("btnRefreshDraw");
+    if (btnRefresh) btnRefresh.addEventListener("click", () => refreshDraws(true));
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("lottery_miniapp_hist_v2") || "[]");
+      if (Array.isArray(saved)) state.history = saved;
+    } catch (e) {}
+    try {
+      const live = JSON.parse(localStorage.getItem("lottery_miniapp_live_hist_v1") || "null");
+      if (live && (live.ssq || live.dlt)) {
+        function newerIssue(a, b) {
+          const ia = a && a[0] && a[0].issue ? String(a[0].issue) : "";
+          const ib = b && b[0] && b[0].issue ? String(b[0].issue) : "";
+          if (!ia) return false;
+          if (!ib) return true;
+          return ia.localeCompare(ib, "en", { numeric: true }) >= 0;
+        }
+        const useLiveSsq = Array.isArray(live.ssq) && live.ssq.length && newerIssue(live.ssq, HIST.ssq);
+        const useLiveDlt = Array.isArray(live.dlt) && live.dlt.length && newerIssue(live.dlt, HIST.dlt);
+        HIST = {
+          updated_at: (useLiveSsq || useLiveDlt) ? (live.updated_at || HIST.updated_at) : HIST.updated_at,
+          source: (useLiveSsq || useLiveDlt) ? (live.source || "本地缓存") : HIST.source,
+          ssq: useLiveSsq ? live.ssq : HIST.ssq,
+          dlt: useLiveDlt ? live.dlt : HIST.dlt
+        };
+      }
+    } catch (e) {}
+
+    renderAll();
+    const cur0 = (HIST[state.game] || [])[0];
+    setLiveStatus("loading", "正在更新开奖…", cur0 ? ("先显示 " + cur0.issue + "，正在联网核对…") : "正在联网拉取最新开奖…");
+    refreshDraws(false);
+    setInterval(() => refreshDraws(false), 30 * 60 * 1000);
+  })();
+  </script>
+</body>
+</html>

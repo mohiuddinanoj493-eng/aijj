@@ -1,0 +1,25 @@
+选号神器 → aijj.bbroot.com 部署说明
+================================
+
+当前检测：
+- http://aijj.bbroot.com 指向 GitHub Pages
+- 返回 404（还没有绑定成功的站点内容）
+
+本目录已准备好静态网站文件（含 CNAME=aijj.bbroot.com）
+
+方法一：GitHub Pages（推荐，与当前域名解析一致）
+1. 在 GitHub 新建仓库，例如 aijj-lottery（Public）
+2. 打开 Settings → Pages
+   - Source: Deploy from a branch
+   - Branch: main / root
+3. 把本目录全部文件推送到 main 分支
+4. Settings → Pages → Custom domain 填：aijj.bbroot.com
+5. 若 DNS 已指向 GitHub Pages，几分钟后生效
+   访问：https://aijj.bbroot.com
+
+方法二：把压缩包上传到你的主机/面板
+上传 aijj-lottery-deploy.zip 到网站根目录并解压
+
+需要你提供其一才能由我代为发布：
+- GitHub 仓库地址 + 有推送权限的登录/Token
+- 或 FTP/SFTP 主机、账号、密码、网站根目录路径
