@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-brand="ssq">
 <head>
   <meta charset="UTF-8" />
-  <meta name="lottery-build" content="20261204-agent-analyze-only" />
+  <meta name="lottery-build" content="20261204-agent60" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
   <meta name="theme-color" content="#c8102e" />
@@ -333,14 +333,15 @@
       width: 8px; height: 8px; border-radius: 50%; background: #6366f1;
       box-shadow: 0 0 0 4px rgba(99,102,241,.15);
     }
-    .agent-steps { display: grid; gap: 8px; }
+    .agent-steps { display: grid; gap: 8px; max-height: 70vh; overflow: auto; -webkit-overflow-scrolling: touch; }
     .agent-step {
       background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;
     }
     .agent-step .k {
       font-size: 11px; font-weight: 800; color: #6366f1; letter-spacing: .04em; margin-bottom: 4px;
     }
-    .agent-step .v { font-size: 12.5px; line-height: 1.55; color: #334155; font-weight: 650; }
+    .agent-step .v { font-size: 12.5px; line-height: 1.65; color: #334155; font-weight: 650; word-break: break-word; }
+    .agent-step .k { font-size: 11.5px; }
     .agent-ai .lab { color: #a5b4fc; font-weight: 800; font-size: 11px; margin-bottom: 6px; }
     .agent-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
     .hidden { display:none !important; }
@@ -403,8 +404,8 @@
         </div>
         <div class="agent-box" id="agentBox">
           <div class="agent-hd">
-            <div class="agent-title"><span class="dot"></span>思考智能体 · 数据分析</div>
-            <button class="linkbtn" type="button" id="btnAgent" style="padding:6px 10px;font-size:12px;">重新研判</button>
+            <div class="agent-title"><span class="dot"></span>思考智能体 · 近60期详细分析</div>
+            <button class="linkbtn" type="button" id="btnAgent" style="padding:6px 10px;font-size:12px;">重新分析60期</button>
           </div>
           <div class="agent-steps" id="agentSteps"></div>
         </div>
@@ -418,7 +419,7 @@
       </div>
       <div class="card-body">
         <div class="balls" id="picked"></div>
-        <div class="reason" id="reason"><b>研判：</b>基于上期开奖与近 60 期走势生成娱乐预测。</div>
+        <div class="reason" id="reason"><b>研判：</b>基于上期开奖与近60期走势生成娱乐预测。</div>
         <div class="batch" id="batch"></div>
         <div class="label">机选注数</div>
         <div class="chips">
@@ -481,7 +482,7 @@
 
   <script>
   (function () {
-    const FALLBACK_HIST = {"updated_at":"2026-12-03 05:56:30","source":"500彩票网","ssq":[{"issue":"26139","date":"2026-12-03","a":[2,8,15,16,23,32],"b":[3]},{"issue":"26138","date":"2026-12-01","a":[2,14,19,21,24,27],"b":[10]},{"issue":"26137","date":"2026-11-29","a":[2,7,9,12,18,29],"b":[12]},{"issue":"26136","date":"2026-11-26","a":[9,11,22,27,30,33],"b":[5]},{"issue":"26135","date":"2026-11-24","a":[2,10,16,22,26,30],"b":[8]},{"issue":"26134","date":"2026-11-22","a":[4,5,10,17,21,32],"b":[8]},{"issue":"26133","date":"2026-11-19","a":[7,10,11,14,21,26],"b":[13]},{"issue":"26132","date":"2026-11-17","a":[5,9,13,17,18,21],"b":[11]},{"issue":"26131","date":"2026-11-15","a":[1,10,19,26,31,33],"b":[15]},{"issue":"26130","date":"2026-11-12","a":[1,2,6,16,20,28],"b":[2]},{"issue":"26129","date":"2026-11-10","a":[3,9,16,20,25,30],"b":[5]},{"issue":"26128","date":"2026-11-08","a":[5,6,10,25,27,30],"b":[11]},{"issue":"26127","date":"2026-11-05","a":[13,14,19,25,29,32],"b":[12]},{"issue":"26126","date":"2026-11-03","a":[9,10,13,22,29,32],"b":[12]},{"issue":"26125","date":"2026-11-01","a":[4,6,10,15,26,27],"b":[11]},{"issue":"26124","date":"2026-10-29","a":[3,11,17,22,23,29],"b":[9]},{"issue":"26123","date":"2026-10-27","a":[4,5,20,21,26,30],"b":[12]},{"issue":"26122","date":"2026-10-25","a":[1,2,4,17,19,30],"b":[9]},{"issue":"26121","date":"2026-10-22","a":[2,7,20,24,26,30],"b":[2]},{"issue":"26120","date":"2026-10-20","a":[13,14,16,18,20,31],"b":[3]},{"issue":"26119","date":"2026-10-18","a":[12,22,23,25,27,30],"b":[4]},{"issue":"26118","date":"2026-10-15","a":[5,21,22,23,28,31],"b":[14]},{"issue":"26117","date":"2026-10-13","a":[4,11,14,22,26,27],"b":[4]},{"issue":"26116","date":"2026-10-11","a":[10,19,24,27,28,33],"b":[12]},{"issue":"26115","date":"2026-10-08","a":[4,13,14,18,22,24],"b":[3]},{"issue":"26114","date":"2026-10-06","a":[7,18,23,24,29,31],"b":[10]},{"issue":"26113","date":"2026-09-29","a":[3,4,20,24,29,30],"b":[11]},{"issue":"26112","date":"2026-09-27","a":[1,4,11,12,17,29],"b":[11]},{"issue":"26111","date":"2026-09-24","a":[6,7,14,22,31,32],"b":[5]},{"issue":"26110","date":"2026-09-22","a":[2,5,16,19,26,32],"b":[14]}],"dlt":[{"issue":"26138","date":"2026-12-02","a":[5,6,8,17,19],"b":[6,8]},{"issue":"26137","date":"2026-11-30","a":[1,6,10,17,26],"b":[2,5]},{"issue":"26136","date":"2026-11-28","a":[1,12,24,28,32],"b":[1,8]},{"issue":"26135","date":"2026-11-25","a":[1,8,20,24,33],"b":[3,4]},{"issue":"26134","date":"2026-11-23","a":[4,15,17,24,31],"b":[6,9]},{"issue":"26133","date":"2026-11-21","a":[10,11,25,30,32],"b":[9,10]},{"issue":"26132","date":"2026-11-18","a":[2,9,16,26,35],"b":[6,11]},{"issue":"26131","date":"2026-11-16","a":[2,11,18,19,29],"b":[4,7]},{"issue":"26130","date":"2026-11-14","a":[1,7,11,27,29],"b":[2,6]},{"issue":"26129","date":"2026-11-11","a":[2,12,14,17,33],"b":[7,8]},{"issue":"26128","date":"2026-11-09","a":[3,13,20,25,34],"b":[9,12]},{"issue":"26127","date":"2026-11-07","a":[5,6,17,18,27],"b":[3,12]},{"issue":"26126","date":"2026-11-04","a":[5,11,17,25,34],"b":[4,6]},{"issue":"26125","date":"2026-11-02","a":[12,13,23,25,29],"b":[7,10]},{"issue":"26124","date":"2026-10-31","a":[12,14,18,22,27],"b":[1,9]},{"issue":"26123","date":"2026-10-28","a":[13,18,19,20,28],"b":[9,11]},{"issue":"26122","date":"2026-10-26","a":[2,14,21,22,24],"b":[2,12]},{"issue":"26121","date":"2026-10-24","a":[6,8,19,24,25],"b":[1,8]},{"issue":"26120","date":"2026-10-21","a":[1,6,10,15,32],"b":[3,4]},{"issue":"26119","date":"2026-10-19","a":[3,6,20,24,32],"b":[4,7]},{"issue":"26118","date":"2026-10-17","a":[2,9,21,26,32],"b":[6,12]},{"issue":"26117","date":"2026-10-14","a":[4,13,19,29,31],"b":[2,12]},{"issue":"26116","date":"2026-10-12","a":[9,18,22,25,35],"b":[1,10]},{"issue":"26115","date":"2026-10-10","a":[12,20,32,33,35],"b":[6,7]},{"issue":"26114","date":"2026-10-07","a":[8,12,15,29,30],"b":[9,12]},{"issue":"26113","date":"2026-10-05","a":[2,4,6,10,11],"b":[1,10]},{"issue":"26112","date":"2026-09-30","a":[1,3,5,10,22],"b":[3,9]},{"issue":"26111","date":"2026-09-28","a":[10,11,17,26,29],"b":[1,3]},{"issue":"26110","date":"2026-09-26","a":[3,24,25,26,35],"b":[7,9]},{"issue":"26109","date":"2026-09-23","a":[12,14,16,27,34],"b":[4,8]}]};
+    const FALLBACK_HIST = {"updated_at":"2026-12-03 20:42:57","source":"500彩票网","ssq":[{"issue":"26139","date":"2026-12-03","a":[2,8,15,16,23,32],"b":[3]},{"issue":"26138","date":"2026-12-01","a":[2,14,19,21,24,27],"b":[10]},{"issue":"26137","date":"2026-11-29","a":[2,7,9,12,18,29],"b":[12]},{"issue":"26136","date":"2026-11-26","a":[9,11,22,27,30,33],"b":[5]},{"issue":"26135","date":"2026-11-24","a":[2,10,16,22,26,30],"b":[8]},{"issue":"26134","date":"2026-11-22","a":[4,5,10,17,21,32],"b":[8]},{"issue":"26133","date":"2026-11-19","a":[7,10,11,14,21,26],"b":[13]},{"issue":"26132","date":"2026-11-17","a":[5,9,13,17,18,21],"b":[11]},{"issue":"26131","date":"2026-11-15","a":[1,10,19,26,31,33],"b":[15]},{"issue":"26130","date":"2026-11-12","a":[1,2,6,16,20,28],"b":[2]},{"issue":"26129","date":"2026-11-10","a":[3,9,16,20,25,30],"b":[5]},{"issue":"26128","date":"2026-11-08","a":[5,6,10,25,27,30],"b":[11]},{"issue":"26127","date":"2026-11-05","a":[13,14,19,25,29,32],"b":[12]},{"issue":"26126","date":"2026-11-03","a":[9,10,13,22,29,32],"b":[12]},{"issue":"26125","date":"2026-11-01","a":[4,6,10,15,26,27],"b":[11]},{"issue":"26124","date":"2026-10-29","a":[3,11,17,22,23,29],"b":[9]},{"issue":"26123","date":"2026-10-27","a":[4,5,20,21,26,30],"b":[12]},{"issue":"26122","date":"2026-10-25","a":[1,2,4,17,19,30],"b":[9]},{"issue":"26121","date":"2026-10-22","a":[2,7,20,24,26,30],"b":[2]},{"issue":"26120","date":"2026-10-20","a":[13,14,16,18,20,31],"b":[3]},{"issue":"26119","date":"2026-10-18","a":[12,22,23,25,27,30],"b":[4]},{"issue":"26118","date":"2026-10-15","a":[5,21,22,23,28,31],"b":[14]},{"issue":"26117","date":"2026-10-13","a":[4,11,14,22,26,27],"b":[4]},{"issue":"26116","date":"2026-10-11","a":[10,19,24,27,28,33],"b":[12]},{"issue":"26115","date":"2026-10-08","a":[4,13,14,18,22,24],"b":[3]},{"issue":"26114","date":"2026-10-06","a":[7,18,23,24,29,31],"b":[10]},{"issue":"26113","date":"2026-09-29","a":[3,4,20,24,29,30],"b":[11]},{"issue":"26112","date":"2026-09-27","a":[1,4,11,12,17,29],"b":[11]},{"issue":"26111","date":"2026-09-24","a":[6,7,14,22,31,32],"b":[5]},{"issue":"26110","date":"2026-09-22","a":[2,5,16,19,26,32],"b":[14]},{"issue":"26109","date":"2026-09-20","a":[9,12,15,26,30,33],"b":[6]},{"issue":"26108","date":"2026-09-17","a":[6,11,13,14,20,28],"b":[16]},{"issue":"26107","date":"2026-09-15","a":[1,5,9,17,24,33],"b":[4]},{"issue":"26106","date":"2026-09-13","a":[6,11,13,14,22,30],"b":[14]},{"issue":"26105","date":"2026-09-10","a":[2,4,13,14,15,30],"b":[8]},{"issue":"26104","date":"2026-09-08","a":[11,12,13,19,20,31],"b":[3]},{"issue":"26103","date":"2026-09-06","a":[4,11,20,27,28,30],"b":[15]},{"issue":"26102","date":"2026-09-03","a":[3,4,10,13,16,25],"b":[9]},{"issue":"26101","date":"2026-09-01","a":[5,6,8,9,24,25],"b":[12]},{"issue":"26100","date":"2026-08-30","a":[3,4,9,13,22,31],"b":[4]},{"issue":"26099","date":"2026-08-27","a":[1,12,14,18,30,31],"b":[2]},{"issue":"26098","date":"2026-08-25","a":[8,16,18,22,25,26],"b":[7]},{"issue":"26097","date":"2026-08-23","a":[5,16,24,26,29,30],"b":[2]},{"issue":"26096","date":"2026-08-20","a":[1,4,16,22,26,31],"b":[4]},{"issue":"26095","date":"2026-08-18","a":[4,6,14,21,22,33],"b":[16]},{"issue":"26094","date":"2026-08-16","a":[6,13,15,17,24,25],"b":[1]},{"issue":"26093","date":"2026-08-13","a":[5,8,15,20,21,24],"b":[9]},{"issue":"26092","date":"2026-08-11","a":[9,11,12,25,30,33],"b":[11]},{"issue":"26091","date":"2026-08-09","a":[2,13,14,16,20,24],"b":[5]},{"issue":"26090","date":"2026-08-06","a":[2,4,15,23,25,27],"b":[3]},{"issue":"26089","date":"2026-08-04","a":[5,18,23,24,27,33],"b":[3]},{"issue":"26088","date":"2026-08-02","a":[6,7,11,18,22,33],"b":[5]},{"issue":"26087","date":"2026-07-30","a":[4,6,10,18,23,31],"b":[11]},{"issue":"26086","date":"2026-07-28","a":[2,5,14,25,30,32],"b":[5]},{"issue":"26085","date":"2026-07-26","a":[6,9,13,17,24,28],"b":[15]},{"issue":"26084","date":"2026-07-23","a":[1,5,6,10,12,16],"b":[5]},{"issue":"26083","date":"2026-07-21","a":[7,14,15,23,28,33],"b":[3]},{"issue":"26082","date":"2026-07-19","a":[5,7,10,14,21,28],"b":[4]},{"issue":"26081","date":"2026-07-16","a":[6,10,12,15,24,27],"b":[12]},{"issue":"26080","date":"2026-07-14","a":[4,5,11,19,27,32],"b":[1]}],"dlt":[{"issue":"26138","date":"2026-12-02","a":[5,6,8,17,19],"b":[6,8]},{"issue":"26137","date":"2026-11-30","a":[1,6,10,17,26],"b":[2,5]},{"issue":"26136","date":"2026-11-28","a":[1,12,24,28,32],"b":[1,8]},{"issue":"26135","date":"2026-11-25","a":[1,8,20,24,33],"b":[3,4]},{"issue":"26134","date":"2026-11-23","a":[4,15,17,24,31],"b":[6,9]},{"issue":"26133","date":"2026-11-21","a":[10,11,25,30,32],"b":[9,10]},{"issue":"26132","date":"2026-11-18","a":[2,9,16,26,35],"b":[6,11]},{"issue":"26131","date":"2026-11-16","a":[2,11,18,19,29],"b":[4,7]},{"issue":"26130","date":"2026-11-14","a":[1,7,11,27,29],"b":[2,6]},{"issue":"26129","date":"2026-11-11","a":[2,12,14,17,33],"b":[7,8]},{"issue":"26128","date":"2026-11-09","a":[3,13,20,25,34],"b":[9,12]},{"issue":"26127","date":"2026-11-07","a":[5,6,17,18,27],"b":[3,12]},{"issue":"26126","date":"2026-11-04","a":[5,11,17,25,34],"b":[4,6]},{"issue":"26125","date":"2026-11-02","a":[12,13,23,25,29],"b":[7,10]},{"issue":"26124","date":"2026-10-31","a":[12,14,18,22,27],"b":[1,9]},{"issue":"26123","date":"2026-10-28","a":[13,18,19,20,28],"b":[9,11]},{"issue":"26122","date":"2026-10-26","a":[2,14,21,22,24],"b":[2,12]},{"issue":"26121","date":"2026-10-24","a":[6,8,19,24,25],"b":[1,8]},{"issue":"26120","date":"2026-10-21","a":[1,6,10,15,32],"b":[3,4]},{"issue":"26119","date":"2026-10-19","a":[3,6,20,24,32],"b":[4,7]},{"issue":"26118","date":"2026-10-17","a":[2,9,21,26,32],"b":[6,12]},{"issue":"26117","date":"2026-10-14","a":[4,13,19,29,31],"b":[2,12]},{"issue":"26116","date":"2026-10-12","a":[9,18,22,25,35],"b":[1,10]},{"issue":"26115","date":"2026-10-10","a":[12,20,32,33,35],"b":[6,7]},{"issue":"26114","date":"2026-10-07","a":[8,12,15,29,30],"b":[9,12]},{"issue":"26113","date":"2026-10-05","a":[2,4,6,10,11],"b":[1,10]},{"issue":"26112","date":"2026-09-30","a":[1,3,5,10,22],"b":[3,9]},{"issue":"26111","date":"2026-09-28","a":[10,11,17,26,29],"b":[1,3]},{"issue":"26110","date":"2026-09-26","a":[3,24,25,26,35],"b":[7,9]},{"issue":"26109","date":"2026-09-23","a":[12,14,16,27,34],"b":[4,8]},{"issue":"26108","date":"2026-09-21","a":[1,5,7,21,35],"b":[1,4]},{"issue":"26107","date":"2026-09-19","a":[2,5,7,14,22],"b":[4,10]},{"issue":"26106","date":"2026-09-16","a":[14,17,21,25,28],"b":[4,6]},{"issue":"26105","date":"2026-09-14","a":[10,14,30,33,34],"b":[9,12]},{"issue":"26104","date":"2026-09-12","a":[1,6,14,15,26],"b":[8,9]},{"issue":"26103","date":"2026-09-09","a":[3,16,17,32,35],"b":[2,12]},{"issue":"26102","date":"2026-09-07","a":[1,3,7,27,28],"b":[6,7]},{"issue":"26101","date":"2026-09-05","a":[9,11,18,26,33],"b":[9,11]},{"issue":"26100","date":"2026-09-02","a":[2,6,11,15,31],"b":[7,8]},{"issue":"26099","date":"2026-08-31","a":[2,17,20,29,33],"b":[8,9]},{"issue":"26098","date":"2026-08-29","a":[7,9,18,19,21],"b":[2,9]},{"issue":"26097","date":"2026-08-26","a":[3,10,12,20,25],"b":[1,9]},{"issue":"26096","date":"2026-08-24","a":[8,9,10,11,25],"b":[4,12]},{"issue":"26095","date":"2026-08-22","a":[4,6,8,10,14],"b":[4,5]},{"issue":"26094","date":"2026-08-19","a":[5,14,15,17,33],"b":[1,7]},{"issue":"26093","date":"2026-08-17","a":[8,10,22,26,29],"b":[3,10]},{"issue":"26092","date":"2026-08-15","a":[12,16,19,29,33],"b":[7,9]},{"issue":"26091","date":"2026-08-12","a":[3,4,7,12,32],"b":[1,2]},{"issue":"26090","date":"2026-08-10","a":[9,14,17,19,24],"b":[2,9]},{"issue":"26089","date":"2026-08-08","a":[3,7,12,14,26],"b":[5,11]},{"issue":"26088","date":"2026-08-05","a":[3,9,11,24,27],"b":[5,11]},{"issue":"26087","date":"2026-08-03","a":[5,10,16,24,27],"b":[4,10]},{"issue":"26086","date":"2026-08-01","a":[10,11,18,22,35],"b":[6,12]},{"issue":"26085","date":"2026-07-29","a":[3,4,14,28,31],"b":[5,7]},{"issue":"26084","date":"2026-07-27","a":[13,25,30,32,33],"b":[4,5]},{"issue":"26083","date":"2026-07-25","a":[14,15,16,23,26],"b":[7,9]},{"issue":"26082","date":"2026-07-22","a":[16,26,27,28,34],"b":[2,6]},{"issue":"26081","date":"2026-07-20","a":[8,16,18,24,34],"b":[9,12]},{"issue":"26080","date":"2026-07-18","a":[5,10,15,21,23],"b":[7,8]},{"issue":"26079","date":"2026-07-15","a":[6,8,23,26,27],"b":[5,12]}]};
     let HIST = {
       updated_at: FALLBACK_HIST.updated_at || "",
       source: "本地缓存",
@@ -590,12 +591,14 @@
       const draws = getDraws(gameKey);
       if (!draws.length) return null;
       const last = draws[0];
-      const windowN = Math.min(30, draws.length);
+      const windowN = Math.min(60, draws.length);
+      const win = draws.slice(0, windowN);
+
       function zoneStats(key, zone) {
         const freq = {}, miss = {};
         for (let n = zone.min; n <= zone.max; n++) { freq[n] = 0; miss[n] = draws.length; }
-        draws.forEach((d, idx) => {
-          (d[key] || []).forEach((n) => {
+        draws.forEach(function (d, idx) {
+          (d[key] || []).forEach(function (n) {
             if (n >= zone.min && n <= zone.max) {
               if (idx < windowN) freq[n] += 1;
               if (miss[n] === draws.length) miss[n] = idx;
@@ -603,30 +606,139 @@
           });
         });
         const nums = range(zone.min, zone.max);
-        const hot = nums.slice().sort((a, b) => freq[b] - freq[a] || a - b).slice(0, 8);
-        const cold = nums.slice().sort((a, b) => miss[b] - miss[a] || a - b).slice(0, 8);
+        const hot = nums.slice().sort(function (a, b) { return freq[b] - freq[a] || a - b; }).slice(0, 10);
+        const cold = nums.slice().sort(function (a, b) { return miss[b] - miss[a] || a - b; }).slice(0, 10);
         const lastSet = last[key] || [];
         const neighbors = [];
-        lastSet.forEach((n) => {
+        lastSet.forEach(function (n) {
           if (n - 1 >= zone.min) neighbors.push(n - 1);
           neighbors.push(n);
           if (n + 1 <= zone.max) neighbors.push(n + 1);
         });
-        return { freq, miss, hot, cold, nei: Array.from(new Set(neighbors)).sort((a,b)=>a-b), lastSet };
+        function topIn(nLimit, k) {
+          const f = {};
+          for (let n = zone.min; n <= zone.max; n++) f[n] = 0;
+          draws.slice(0, Math.min(nLimit, draws.length)).forEach(function (d) {
+            (d[key] || []).forEach(function (n) {
+              if (n >= zone.min && n <= zone.max) f[n] += 1;
+            });
+          });
+          return range(zone.min, zone.max).sort(function (a, b) { return f[b] - f[a] || a - b; }).slice(0, k);
+        }
+        return {
+          freq: freq,
+          miss: miss,
+          hot: hot,
+          cold: cold,
+          nei: Array.from(new Set(neighbors)).sort(function (a, b) { return a - b; }),
+          lastSet: lastSet,
+          hot10: topIn(10, 6),
+          hot30: topIn(30, 6),
+          hot60: topIn(60, 6)
+        };
       }
-      const A = zoneStats("a", g.a), B = zoneStats("b", g.b);
-      const lastA = last.a.slice().sort((a,b)=>a-b);
-      const odd = lastA.filter((n) => n % 2 === 1).length;
-      const even = lastA.length - odd;
-      const big = lastA.filter((n) => n > g.a.mid).length;
-      const small = lastA.length - big;
-      const span = lastA[lastA.length - 1] - lastA[0];
-      const s = sum(lastA);
-      const avgSum = mean(draws.slice(0, windowN).map((d) => sum(d.a)));
+
+      const A = zoneStats("a", g.a);
+      const B = zoneStats("b", g.b);
+
+      const shapes = win.map(function (d) {
+        const a = (d.a || []).slice().sort(function (x, y) { return x - y; });
+        const odd = a.filter(function (n) { return n % 2 === 1; }).length;
+        const even = a.length - odd;
+        const big = a.filter(function (n) { return n > g.a.mid; }).length;
+        const small = a.length - big;
+        const span = a.length ? (a[a.length - 1] - a[0]) : 0;
+        const s = sum(a);
+        let consec = 0;
+        for (let i = 1; i < a.length; i++) if (a[i] === a[i - 1] + 1) consec++;
+        return { odd: odd, even: even, big: big, small: small, span: span, sum: s, consec: consec, issue: d.issue, date: d.date };
+      });
+
+      const odd = shapes[0].odd, even = shapes[0].even;
+      const big = shapes[0].big, small = shapes[0].small;
+      const span = shapes[0].span, s = shapes[0].sum;
+      const avgSum = mean(shapes.map(function (x) { return x.sum; }));
+      const avgSpan = mean(shapes.map(function (x) { return x.span; }));
+      const avgOdd = mean(shapes.map(function (x) { return x.odd; }));
+      const avgBig = mean(shapes.map(function (x) { return x.big; }));
+      const avgConsec = mean(shapes.map(function (x) { return x.consec; }));
+
+      function distCount(getter, keys) {
+        const c = {};
+        keys.forEach(function (k) { c[k] = 0; });
+        shapes.forEach(function (sh) {
+          const k = getter(sh);
+          c[k] = (c[k] || 0) + 1;
+        });
+        return c;
+      }
+      const oddKeys = range(0, g.a.count).map(function (o) { return o + ":" + (g.a.count - o); });
+      const sizeKeys = range(0, g.a.count).map(function (b) { return b + ":" + (g.a.count - b); });
+      const oddPat = distCount(function (sh) { return sh.odd + ":" + sh.even; }, oddKeys);
+      const sizePat = distCount(function (sh) { return sh.big + ":" + sh.small; }, sizeKeys);
+
+      const sumBuckets = { low: 0, mid: 0, high: 0 };
+      const sumLo = avgSum - 12, sumHi = avgSum + 12;
+      shapes.forEach(function (sh) {
+        if (sh.sum < sumLo) sumBuckets.low++;
+        else if (sh.sum > sumHi) sumBuckets.high++;
+        else sumBuckets.mid++;
+      });
+
+      const consecRate = shapes.filter(function (x) { return x.consec > 0; }).length / Math.max(1, shapes.length);
+
+      let repeatSum = 0;
+      for (let i = 0; i < win.length - 1; i++) {
+        const cur = new Set(win[i].a || []);
+        const prev = win[i + 1].a || [];
+        for (let j = 0; j < prev.length; j++) if (cur.has(prev[j])) repeatSum++;
+      }
+      const avgRepeat = win.length > 1 ? repeatSum / (win.length - 1) : 0;
+      let lastRepeat = 0;
+      if (win.length > 1) {
+        const set0 = new Set(win[0].a || []);
+        (win[1].a || []).forEach(function (n) { if (set0.has(n)) lastRepeat++; });
+      }
+
+      const bFreqSorted = range(g.b.min, g.b.max).sort(function (a, b) {
+        return (B.freq[b] || 0) - (B.freq[a] || 0) || a - b;
+      });
+      const bHot = bFreqSorted.slice(0, Math.min(5, bFreqSorted.length));
+      const bCold = range(g.b.min, g.b.max).sort(function (a, b) {
+        return (B.miss[b] || 0) - (B.miss[a] || 0) || a - b;
+      }).slice(0, 5);
+
+      const rising = A.hot10.filter(function (n) { return A.hot60.slice(0, 6).indexOf(n) < 0; });
+      const fading = A.hot60.slice(0, 6).filter(function (n) { return A.hot10.indexOf(n) < 0; });
+
       return {
-        last, windowN, A, B,
+        last: last,
+        windowN: windowN,
+        A: A,
+        B: B,
+        shapes: shapes,
+        bHot: bHot,
+        bCold: bCold,
+        rising: rising,
+        fading: fading,
+        sumBuckets: sumBuckets,
+        oddPat: oddPat,
+        sizePat: sizePat,
+        consecRate: consecRate,
+        avgRepeat: avgRepeat,
+        lastRepeat: lastRepeat,
         shape: {
-          odd, even, big, small, span, sum: s, avgSum,
+          odd: odd,
+          even: even,
+          big: big,
+          small: small,
+          span: span,
+          sum: s,
+          avgSum: avgSum,
+          avgSpan: avgSpan,
+          avgOdd: avgOdd,
+          avgBig: avgBig,
+          avgConsec: avgConsec,
           nextOddBias: odd > even + 1 ? -1 : even > odd + 1 ? 1 : 0,
           nextBigBias: big > small + 1 ? -1 : small > big + 1 ? 1 : 0,
           sumBias: s > avgSum + 8 ? -1 : s < avgSum - 8 ? 1 : 0
@@ -1126,8 +1238,8 @@
     }
     function sourceUrls(kind) {
       const chart = kind === "ssq"
-        ? "https://datachart.500.com/ssq/history/newinc/history.php?limit=50&sort=0"
-        : "https://datachart.500.com/dlt/history/newinc/history.php?limit=50&sort=0";
+        ? "https://datachart.500.com/ssq/history/newinc/history.php?limit=60&sort=0"
+        : "https://datachart.500.com/dlt/history/newinc/history.php?limit=60&sort=0";
       const huiniao = "https://api.huiniao.top/interface/home/lotteryHistory?type=" + kind + "&page=1&limit=50";
       const enc = encodeURIComponent;
       return [
@@ -1231,55 +1343,136 @@
     }
     function runThinkingAgent(applyStyle) {
       const g = GAMES[state.game];
-      const an = state.analysis || analyze(state.game);
+      const an = analyze(state.game);
       state.analysis = an;
       if (!an) {
-        setAgentSteps([{ k: "状态", v: "暂无开奖数据，无法研判。" }]);
+        setAgentSteps([{ k: "状态", v: "暂无开奖数据，无法分析。" }]);
         return null;
       }
       const last = an.last;
       const sh = an.shape;
-      const hot = an.A.hot.slice(0, 6).map(pad).join(" ");
-      const cold = an.A.cold.slice(0, 6).map(pad).join(" ");
-      const nei = an.A.nei.slice(0, 8).map(pad).join(" ");
-      const oddBias = sh.nextOddBias > 0 ? "下期偏奇数" : sh.nextOddBias < 0 ? "下期偏偶数" : "奇偶均衡";
-      const sizeBias = sh.nextBigBias > 0 ? "偏大号" : sh.nextBigBias < 0 ? "偏小号" : "大小均衡";
-      const sumBias = sh.sumBias > 0 ? "和值望回升" : sh.sumBias < 0 ? "和值望回落" : "和值贴近均值";
+      const N = an.windowN;
+      const all = getDraws(state.game);
+      const oldest = all[Math.min(N, all.length) - 1] || last;
 
-      // decide preferred style
-      let prefer = "combo";
-      let why = "综合热度、遗漏、邻号与形态回归，稳健优先。";
-      if (Math.abs(sh.nextOddBias) + Math.abs(sh.nextBigBias) + Math.abs(sh.sumBias) >= 2) {
-        prefer = "shape";
-        why = "上期形态偏离明显，优先形态平衡做反向修正。";
-      } else if (an.A.cold.slice(0, 3).some(function (n) { return (an.A.miss[n] || 0) >= 12; })) {
-        prefer = "cold";
-        why = "存在较长遗漏冷号，适合冷号回补思路。";
-      } else if (an.A.hot.slice(0, 3).every(function (n) { return (an.A.freq[n] || 0) >= 3; })) {
-        prefer = "hot";
-        why = "近窗热号集中，可跟踪热号但控制重叠。";
-      } else if (an.A.nei.length >= 8) {
-        prefer = "neighbor";
-        why = "上期邻号带较宽，适合邻号延伸。";
+      function fmtHot(arr, freq) {
+        return arr.slice(0, 8).map(function (n) {
+          return pad(n) + "(" + (freq[n] || 0) + "次)";
+        }).join(" ");
+      }
+      function fmtCold(arr, miss) {
+        return arr.slice(0, 8).map(function (n) {
+          return pad(n) + "(遗漏" + (miss[n] || 0) + ")";
+        }).join(" ");
+      }
+      function fmtList(arr) {
+        return (arr || []).map(pad).join(" ");
+      }
+      function topPat(obj) {
+        return Object.keys(obj || {}).sort(function (a, b) {
+          return (obj[b] || 0) - (obj[a] || 0);
+        }).slice(0, 3).map(function (k) {
+          return k.replace(":", "比") + "×" + obj[k] + "期";
+        }).join("，") || "—";
       }
 
+      const hot = fmtHot(an.A.hot, an.A.freq);
+      const cold = fmtCold(an.A.cold, an.A.miss);
+      const nei = fmtList(an.A.nei.slice(0, 10));
+      const hot10 = fmtList(an.A.hot10);
+      const hot30 = fmtList(an.A.hot30);
+      const hot60 = fmtList(an.A.hot60);
+      const bHot = fmtHot(an.bHot || an.B.hot, an.B.freq);
+      const bCold = fmtCold(an.bCold || an.B.cold, an.B.miss);
+      const rising = fmtList(an.rising) || "无";
+      const fading = fmtList(an.fading) || "无";
+      const sb = an.sumBuckets || { low: 0, mid: 0, high: 0 };
+      const consecPct = Math.round((an.consecRate || 0) * 100);
+      const oddTop = topPat(an.oddPat);
+      const sizeTop = topPat(an.sizePat);
+
+      const oddBias = sh.nextOddBias > 0 ? "下期可关注偏奇" : sh.nextOddBias < 0 ? "下期可关注偏偶" : "奇偶暂无明显偏向";
+      const sizeBias = sh.nextBigBias > 0 ? "大小上可关注偏大" : sh.nextBigBias < 0 ? "大小上可关注偏小" : "大小暂无明显偏向";
+      const sumBias = sh.sumBias > 0 ? "和值偏低，统计上有回升倾向" : sh.sumBias < 0 ? "和值偏高，统计上有回落倾向" : "和值贴近近60期均值";
+
+      let prefer = "combo";
+      let why = "近" + N + "期热度、遗漏、形态较均衡，综合参考更稳。";
+      if (Math.abs(sh.nextOddBias) + Math.abs(sh.nextBigBias) + Math.abs(sh.sumBias) >= 2) {
+        prefer = "shape";
+        why = "上期相对近" + N + "期均值偏离较大，形态回归信号更明显。";
+      } else if (an.A.cold.slice(0, 3).some(function (n) { return (an.A.miss[n] || 0) >= 12; })) {
+        prefer = "cold";
+        why = "近" + N + "期存在较长遗漏号，冷号回补值得观察。";
+      } else if (an.A.hot.slice(0, 3).every(function (n) { return (an.A.freq[n] || 0) >= Math.max(3, Math.floor(N / 15)); })) {
+        prefer = "hot";
+        why = "近" + N + "期热号集中度偏高，可跟踪热号但注意防扎堆。";
+      } else if (an.A.nei.length >= 8) {
+        prefer = "neighbor";
+        why = "上期邻号带较宽，邻号延伸可作辅助。";
+      }
+
+      const conclusion =
+        "样本近" + N + "期（" + oldest.issue + "→" + last.issue + "）。" +
+        "主区热号" + hot + "；冷号" + cold + "。" +
+        "分段热度：近10期 " + hot10 + "；近30期 " + hot30 + "；近60期 " + hot60 + "。" +
+        "升温号 " + rising + "；降温号 " + fading + "。" +
+        g.b.label + "热 " + bHot + "；冷 " + bCold + "。" +
+        "形态：近" + N + "期和值均 " + Math.round(sh.avgSum) + "、跨度均 " + Number(sh.avgSpan).toFixed(1) +
+        "、平均奇数 " + Number(sh.avgOdd).toFixed(1) + "、平均大号 " + Number(sh.avgBig).toFixed(1) +
+        "；含连号期占比 " + consecPct + "%；期均重号 " + Number(an.avgRepeat || 0).toFixed(2) + "。" +
+        "上期对照：和值 " + sh.sum + "（" + sumBias + "），奇偶 " + sh.odd + ":" + sh.even + "（" + oddBias +
+        "），大小 " + sh.big + ":" + sh.small + "（" + sizeBias + "），与上上期重号 " + (an.lastRepeat || 0) + " 个。" +
+        "数据倾向参考「" + (STYLE_LABEL[prefer] || prefer) + "」：" + why +
+        " 说明：近" + N + "期统计娱乐分析，不改变随机开奖本质，不构成投注建议。";
+
       const steps = [
-        { k: "STEP 1 · 读取上期", v: g.name + " 第 " + last.issue + " 期（" + last.date + "）开出 " + last.a.map(pad).join(" ") + " + " + last.b.map(pad).join(" ") + "。" },
-        { k: "STEP 2 · 统计特征", v: "近 " + an.windowN + " 期：热号 " + hot + "；冷号 " + cold + "；邻号带 " + nei + "。" },
-        { k: "STEP 3 · 形态判断", v: "奇" + sh.odd + "偶" + sh.even + " · 大" + sh.big + "小" + sh.small + " · 跨度" + sh.span + " · 和值" + sh.sum + "（近均 " + Math.round(sh.avgSum) + "）。结论：" + oddBias + " / " + sizeBias + " / " + sumBias + "。" },
-        { k: "STEP 4 · 策略决策", v: "当前选用「" + (STYLE_LABEL[state.style] || state.style) + "」。数据倾向参考「" + (STYLE_LABEL[prefer] || prefer) + "」（仅分析，不自动改策略）。" + why },
-        { k: "STEP 5 · 风险提示", v: "以上为统计娱乐研判，不改变随机开奖本质，不构成投注建议。" }
+        {
+          k: "① 样本范围 · 近" + N + "期",
+          v: g.name + " 近 " + N + " 期（" + oldest.date + " 第" + oldest.issue + "期 → " + last.date + " 第" + last.issue + "期）。最新开奖：" +
+            last.a.map(pad).join(" ") + " + " + last.b.map(pad).join(" ") + "。"
+        },
+        {
+          k: "② 主区冷热（近" + N + "期次数/遗漏）",
+          v: "热号 " + hot + "。冷号 " + cold + "。邻号带 " + nei + "。"
+        },
+        {
+          k: "③ 分段热度对比（10 / 30 / 60）",
+          v: "近10期热号 " + hot10 + "；近30期 " + hot30 + "；近60期 " + hot60 + "。升温号 " + rising + "；降温号 " + fading + "。"
+        },
+        {
+          k: "④ " + g.b.label + " 统计（近" + N + "期）",
+          v: "相对较热 " + bHot + "；遗漏偏深 " + bCold + "。"
+        },
+        {
+          k: "⑤ 形态结构（近" + N + "期）",
+          v: "和值分布：低区 " + sb.low + " 期 / 中区 " + sb.mid + " 期 / 高区 " + sb.high + " 期（中区=均值±12）。" +
+            "常见奇偶比 " + oddTop + "；常见大小比 " + sizeTop + "。跨度均值 " + Number(sh.avgSpan).toFixed(1) +
+            "，连号期占比 " + consecPct + "%，期均与上期重号 " + Number(an.avgRepeat || 0).toFixed(2) + " 个。"
+        },
+        {
+          k: "⑥ 上期对照近" + N + "期均值",
+          v: "上期 奇" + sh.odd + "偶" + sh.even + " · 大" + sh.big + "小" + sh.small + " · 跨度" + sh.span +
+            " · 和值" + sh.sum + "（近均 " + Math.round(sh.avgSum) + "）· 重号" + (an.lastRepeat || 0) +
+            "。判断：" + oddBias + "；" + sizeBias + "；" + sumBias + "。"
+        },
+        {
+          k: "⑦ 综合结论",
+          v: conclusion
+        },
+        {
+          k: "⑧ 策略参考（仅分析，不自动切换）",
+          v: "你当前选用「" + (STYLE_LABEL[state.style] || state.style) + "」。近" + N + "期数据倾向「" +
+            (STYLE_LABEL[prefer] || prefer) + "」——" + why + " 机选仍按你选的策略，分析不会改掉它。"
+        }
       ];
+
       setAgentSteps(steps);
       state.agentPrefer = prefer;
-      state.agentBrief = steps.map(function (s) { return s.k + "：" + s.v; }).join("\n");
-      // 智能体只做分析展示，绝不改动用户已选策略
+      state.agentBrief = steps.map(function (s) { return s.k + "：" + s.v; }).join(" | ");
       if (typeof syncStyleChips === "function") syncStyleChips();
-      else el.styleChips.forEach(function (c) {
-        c.setAttribute("aria-pressed", c.dataset.style === state.style ? "true" : "false");
-      });
       return { prefer: prefer, steps: steps, brief: state.agentBrief };
     }
+
 
     el.tabs.forEach((tab) => tab.addEventListener("click", () => {
       if (tab.dataset.game === state.game) return;
@@ -1325,7 +1518,7 @@
     const btnRefresh = $("btnRefreshDraw");
     if (btnRefresh) btnRefresh.addEventListener("click", () => refreshDraws(true));
     const btnAgent = $("btnAgent");
-    if (btnAgent) btnAgent.addEventListener("click", function () { runThinkingAgent(false); showToast("研判已更新（未改你的策略）"); });
+    if (btnAgent) btnAgent.addEventListener("click", function () { runThinkingAgent(false); showToast("近60期分析已更新（未改你的策略）"); });
 try {
       const saved = JSON.parse(localStorage.getItem("lottery_miniapp_hist_v2") || "[]");
       if (Array.isArray(saved)) state.history = saved;
