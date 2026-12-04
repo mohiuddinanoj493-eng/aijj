@@ -317,6 +317,35 @@
       max-width:88vw; box-shadow:0 12px 30px rgba(0,0,0,.25);
     }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    .agent-box {
+      margin-top: 12px; border-radius: 16px; padding: 12px;
+      background: linear-gradient(180deg, #f8fafc, #eef2ff);
+      border: 1px solid #c7d2fe;
+    }
+    .agent-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .agent-title { font-size: 13px; font-weight: 900; color: #3730a3; display:flex; align-items:center; gap:6px; }
+    .agent-title .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #6366f1;
+      box-shadow: 0 0 0 4px rgba(99,102,241,.15);
+    }
+    .agent-steps { display: grid; gap: 8px; }
+    .agent-step {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;
+    }
+    .agent-step .k {
+      font-size: 11px; font-weight: 800; color: #6366f1; letter-spacing: .04em; margin-bottom: 4px;
+    }
+    .agent-step .v { font-size: 12.5px; line-height: 1.55; color: #334155; font-weight: 650; }
+    .agent-ai {
+      margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+      background: #0f172a; color: #e2e8f0; font-size: 12.5px; line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .agent-ai .lab { color: #a5b4fc; font-weight: 800; font-size: 11px; margin-bottom: 6px; }
+    .agent-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -374,6 +403,21 @@
           <div class="insight"><h4>冷号</h4><div class="body"><div class="tags" id="coldTags"></div></div></div>
           <div class="insight"><h4>邻号带</h4><div class="body"><div class="tags" id="neiTags"></div></div></div>
           <div class="insight wide"><h4>形态研判</h4><div class="body" id="shapeText">—</div></div>
+        </div>
+        <div class="agent-box" id="agentBox">
+          <div class="agent-hd">
+            <div class="agent-title"><span class="dot"></span>思考智能体 · 分析研判</div>
+            <button class="linkbtn" type="button" id="btnAgent" style="padding:6px 10px;font-size:12px;">重新研判</button>
+          </div>
+          <div class="agent-steps" id="agentSteps"></div>
+          <div class="agent-ai" id="agentAi" hidden>
+            <div class="lab">免费智能体补充结论</div>
+            <div id="agentAiText">—</div>
+          </div>
+          <div class="agent-actions">
+            <button class="chip" type="button" id="btnAgentPick" style="min-height:36px;padding:8px 12px;">按研判一键机选</button>
+            <button class="chip" type="button" id="btnAgentAi" style="min-height:36px;padding:8px 12px;">接入免费AI补充</button>
+          </div>
         </div>
       </div>
     </section>
@@ -858,6 +902,7 @@
     }
     function renderAll() {
       applyBrand(); renderAnalysis(); renderZones(); renderPicked(); renderBatch(); renderHistory(); updateRandomLabel();
+      try { runThinkingAgent(); } catch (e) { console.warn(e); }
     }
 
     function toggleNum(zoneKey, n) {
@@ -1161,6 +1206,115 @@
     }
 
 
+
+    // ---- thinking agent ----
+    function agentEl(id){ return document.getElementById(id); }
+    function setAgentSteps(steps) {
+      const box = agentEl("agentSteps");
+      if (!box) return;
+      box.innerHTML = steps.map(function (s) {
+        return '<div class="agent-step"><div class="k">' + s.k + '</div><div class="v">' + s.v + '</div></div>';
+      }).join("");
+    }
+    function runThinkingAgent() {
+      const g = GAMES[state.game];
+      const an = state.analysis || analyze(state.game);
+      state.analysis = an;
+      if (!an) {
+        setAgentSteps([{ k: "状态", v: "暂无开奖数据，无法研判。" }]);
+        return null;
+      }
+      const last = an.last;
+      const sh = an.shape;
+      const hot = an.A.hot.slice(0, 6).map(pad).join(" ");
+      const cold = an.A.cold.slice(0, 6).map(pad).join(" ");
+      const nei = an.A.nei.slice(0, 8).map(pad).join(" ");
+      const oddBias = sh.nextOddBias > 0 ? "下期偏奇数" : sh.nextOddBias < 0 ? "下期偏偶数" : "奇偶均衡";
+      const sizeBias = sh.nextBigBias > 0 ? "偏大号" : sh.nextBigBias < 0 ? "偏小号" : "大小均衡";
+      const sumBias = sh.sumBias > 0 ? "和值望回升" : sh.sumBias < 0 ? "和值望回落" : "和值贴近均值";
+
+      // decide preferred style
+      let prefer = "combo";
+      let why = "综合热度、遗漏、邻号与形态回归，稳健优先。";
+      if (Math.abs(sh.nextOddBias) + Math.abs(sh.nextBigBias) + Math.abs(sh.sumBias) >= 2) {
+        prefer = "shape";
+        why = "上期形态偏离明显，优先形态平衡做反向修正。";
+      } else if (an.A.cold.slice(0, 3).some(function (n) { return (an.A.miss[n] || 0) >= 12; })) {
+        prefer = "cold";
+        why = "存在较长遗漏冷号，适合冷号回补思路。";
+      } else if (an.A.hot.slice(0, 3).every(function (n) { return (an.A.freq[n] || 0) >= 3; })) {
+        prefer = "hot";
+        why = "近窗热号集中，可跟踪热号但控制重叠。";
+      } else if (an.A.nei.length >= 8) {
+        prefer = "neighbor";
+        why = "上期邻号带较宽，适合邻号延伸。";
+      }
+
+      const steps = [
+        { k: "STEP 1 · 读取上期", v: g.name + " 第 " + last.issue + " 期（" + last.date + "）开出 " + last.a.map(pad).join(" ") + " + " + last.b.map(pad).join(" ") + "。" },
+        { k: "STEP 2 · 统计特征", v: "近 " + an.windowN + " 期：热号 " + hot + "；冷号 " + cold + "；邻号带 " + nei + "。" },
+        { k: "STEP 3 · 形态判断", v: "奇" + sh.odd + "偶" + sh.even + " · 大" + sh.big + "小" + sh.small + " · 跨度" + sh.span + " · 和值" + sh.sum + "（近均 " + Math.round(sh.avgSum) + "）。结论：" + oddBias + " / " + sizeBias + " / " + sumBias + "。" },
+        { k: "STEP 4 · 策略决策", v: "建议策略「" + (STYLE_LABEL[prefer] || prefer) + "」。" + why },
+        { k: "STEP 5 · 风险提示", v: "以上为统计娱乐研判，不改变随机开奖本质，不构成投注建议。" }
+      ];
+      setAgentSteps(steps);
+      state.agentPrefer = prefer;
+      state.agentBrief = steps.map(function (s) { return s.k + "：" + s.v; }).join("\n");
+      // sync chip UI
+      state.style = prefer;
+      el.styleChips.forEach(function (c) {
+        c.setAttribute("aria-pressed", c.dataset.style === prefer ? "true" : "false");
+      });
+      return { prefer: prefer, steps: steps, brief: state.agentBrief };
+    }
+
+    async function runFreeAiAgent() {
+      const aiBox = agentEl("agentAi");
+      const aiText = agentEl("agentAiText");
+      if (!aiBox || !aiText) return;
+      aiBox.hidden = false;
+      aiText.textContent = "免费智能体思考中…";
+      const g = GAMES[state.game];
+      const an = state.analysis || analyze(state.game);
+      if (!an) { aiText.textContent = "无开奖数据，无法调用智能体。"; return; }
+      const local = runThinkingAgent();
+      const prompt = [
+        "你是彩票统计助手，只做娱乐分析，不要承诺中奖。",
+        "彩种：" + g.name,
+        "上期：" + an.last.issue + " " + an.last.date + " " + an.last.a.join(",") + "+" + an.last.b.join(","),
+        "热号：" + an.A.hot.slice(0,6).join(","),
+        "冷号：" + an.A.cold.slice(0,6).join(","),
+        "形态：奇偶" + an.shape.odd + "/" + an.shape.even + " 大小" + an.shape.big + "/" + an.shape.small + " 和值" + an.shape.sum + " 均值" + Math.round(an.shape.avgSum),
+        "本地智能体建议策略：" + (local && local.prefer),
+        "请用中文输出：1)一句话结论 2)推荐策略 3)2-3个关注号区 4)风险提示。不超过120字。"
+      ].join("\n");
+
+      const urls = [
+        "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai",
+        "https://text.pollinations.ai/" + encodeURIComponent(prompt)
+      ];
+      let ok = false;
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(function () { ctrl.abort(); }, 20000);
+          const res = await fetch(urls[i], { signal: ctrl.signal, cache: "no-store" });
+          clearTimeout(t);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const text = (await res.text()).trim();
+          if (!text) throw new Error("empty");
+          aiText.textContent = text;
+          ok = true;
+          showToast("智能体研判完成");
+          break;
+        } catch (e) {
+          aiText.textContent = "免费AI暂不可用（" + (e && e.message ? e.message : e) + "）。已保留本地思考链结果。";
+        }
+      }
+      if (!ok) showToast("AI补充失败，已用本地研判");
+    }
+
+
     el.tabs.forEach((tab) => tab.addEventListener("click", () => {
       if (tab.dataset.game === state.game) return;
       state.game = tab.dataset.game; state.a = []; state.b = []; state.batch = [];
@@ -1198,6 +1352,16 @@
     });
     const btnRefresh = $("btnRefreshDraw");
     if (btnRefresh) btnRefresh.addEventListener("click", () => refreshDraws(true));
+    const btnAgent = $("btnAgent");
+    if (btnAgent) btnAgent.addEventListener("click", function () { runThinkingAgent(); showToast("本地研判已更新"); });
+    const btnAgentPick = $("btnAgentPick");
+    if (btnAgentPick) btnAgentPick.addEventListener("click", function () {
+      runThinkingAgent();
+      doRandom();
+    });
+    const btnAgentAi = $("btnAgentAi");
+    if (btnAgentAi) btnAgentAi.addEventListener("click", function () { runFreeAiAgent(); });
+
 
     try {
       const saved = JSON.parse(localStorage.getItem("lottery_miniapp_hist_v2") || "[]");
