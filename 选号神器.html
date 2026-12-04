@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-brand="ssq">
 <head>
   <meta charset="UTF-8" />
-  <meta name="lottery-build" content="20261204-stylelock3" />
+  <meta name="lottery-build" content="20261204-agent-analyze-only" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
   <meta name="theme-color" content="#c8102e" />
@@ -403,13 +403,10 @@
         </div>
         <div class="agent-box" id="agentBox">
           <div class="agent-hd">
-            <div class="agent-title"><span class="dot"></span>思考智能体 · 分析研判</div>
+            <div class="agent-title"><span class="dot"></span>思考智能体 · 数据分析</div>
             <button class="linkbtn" type="button" id="btnAgent" style="padding:6px 10px;font-size:12px;">重新研判</button>
           </div>
           <div class="agent-steps" id="agentSteps"></div>
-          <div class="agent-actions">
-            <button class="chip" type="button" id="btnAgentPick" style="min-height:36px;padding:8px 12px;">按研判一键机选</button>
-          </div>
         </div>
       </div>
     </section>
@@ -1270,18 +1267,13 @@
         { k: "STEP 1 · 读取上期", v: g.name + " 第 " + last.issue + " 期（" + last.date + "）开出 " + last.a.map(pad).join(" ") + " + " + last.b.map(pad).join(" ") + "。" },
         { k: "STEP 2 · 统计特征", v: "近 " + an.windowN + " 期：热号 " + hot + "；冷号 " + cold + "；邻号带 " + nei + "。" },
         { k: "STEP 3 · 形态判断", v: "奇" + sh.odd + "偶" + sh.even + " · 大" + sh.big + "小" + sh.small + " · 跨度" + sh.span + " · 和值" + sh.sum + "（近均 " + Math.round(sh.avgSum) + "）。结论：" + oddBias + " / " + sizeBias + " / " + sumBias + "。" },
-        { k: "STEP 4 · 策略决策", v: "当前选用「" + (STYLE_LABEL[state.style] || state.style) + "」；智能体建议「" + (STYLE_LABEL[prefer] || prefer) + "」（不会自动切换）。" + why },
+        { k: "STEP 4 · 策略决策", v: "当前选用「" + (STYLE_LABEL[state.style] || state.style) + "」。数据倾向参考「" + (STYLE_LABEL[prefer] || prefer) + "」（仅分析，不自动改策略）。" + why },
         { k: "STEP 5 · 风险提示", v: "以上为统计娱乐研判，不改变随机开奖本质，不构成投注建议。" }
       ];
       setAgentSteps(steps);
       state.agentPrefer = prefer;
       state.agentBrief = steps.map(function (s) { return s.k + "：" + s.v; }).join("\n");
-      // 只有「按研判一键机选」传 true 才会改策略；普通机选/刷新绝不改
-      if (applyStyle === true) {
-        state.style = prefer;
-        state.userStyleLocked = true;
-      }
-      // 无论是否应用建议，芯片始终回显用户当前 state.style
+      // 智能体只做分析展示，绝不改动用户已选策略
       if (typeof syncStyleChips === "function") syncStyleChips();
       else el.styleChips.forEach(function (c) {
         c.setAttribute("aria-pressed", c.dataset.style === state.style ? "true" : "false");
@@ -1334,20 +1326,7 @@
     if (btnRefresh) btnRefresh.addEventListener("click", () => refreshDraws(true));
     const btnAgent = $("btnAgent");
     if (btnAgent) btnAgent.addEventListener("click", function () { runThinkingAgent(false); showToast("研判已更新（未改你的策略）"); });
-    const btnAgentPick = $("btnAgentPick");
-    if (btnAgentPick) btnAgentPick.addEventListener("click", function () {
-      // 仅此按钮会采纳智能体建议策略，再机选
-      const rec = runThinkingAgent(true);
-      if (rec && rec.prefer) {
-        state.style = rec.prefer;
-        state.userStyleLocked = true;
-        syncStyleChips();
-      }
-      doRandom();
-    });
-
-
-    try {
+try {
       const saved = JSON.parse(localStorage.getItem("lottery_miniapp_hist_v2") || "[]");
       if (Array.isArray(saved)) state.history = saved;
     } catch (e) {}
