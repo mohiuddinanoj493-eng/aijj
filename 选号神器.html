@@ -2,9 +2,9 @@
 <html lang="zh-CN" data-brand="ssq">
 <head>
   <meta charset="UTF-8" />
-  <meta name="lottery-build" content="20261204-agent60" />
+  <meta name="lottery-build" content="20261204-smooth-scroll" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#c8102e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -144,7 +144,7 @@
     .live-meta { font-size: 12px; color: var(--muted); margin: 8px 0 0; text-align: center; font-weight: 600; }
     .card {
       background: #fff; border: 1px solid var(--line); border-radius: 24px; margin-bottom: 12px;
-      box-shadow: 0 10px 30px rgba(26,21,35,.06); overflow: hidden;
+      box-shadow: 0 4px 14px rgba(26,21,35,.05); overflow: hidden;
     }
     .card-hd {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 0;
@@ -345,6 +345,65 @@
     .agent-ai .lab { color: #a5b4fc; font-weight: 800; font-size: 11px; margin-bottom: 6px; }
     .agent-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
     .hidden { display:none !important; }
+  
+    /* ===== 手机滑动流畅优化 ===== */
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: pan-y;
+    }
+    body {
+      background: #f3f0ea !important;
+      background-attachment: scroll !important;
+    }
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    .card, .ticket, .agent-box, .history li, .batch > div {
+      content-visibility: auto;
+      contain: content;
+      box-shadow: 0 4px 14px rgba(26,21,35,.05) !important;
+    }
+    .dock {
+      transform: translateZ(0);
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background: rgba(243,240,234,.97) !important;
+    }
+    .dock-inner {
+      background: #fff !important;
+      box-shadow: 0 6px 18px rgba(0,0,0,.08) !important;
+      border: 1px solid #ebe4d8 !important;
+    }
+    /* 取消内部嵌套滚动（手机卡顿主因） */
+    .agent-steps {
+      max-height: none !important;
+      overflow: visible !important;
+      -webkit-overflow-scrolling: auto !important;
+    }
+    .num { box-shadow: none !important; transition: none !important; }
+    .num.on-red { background: #e11d48 !important; box-shadow: none !important; }
+    .num.on-blue { background: #1d6fd4 !important; box-shadow: none !important; }
+    .num.on-gold { background: #e0a100 !important; box-shadow: none !important; }
+    .ball { box-shadow: none !important; }
+    .ball::before { display: none !important; }
+    .ball.red { background: #e11d48 !important; }
+    .ball.blue { background: #1d6fd4 !important; }
+    .ball.gold { background: #e0a100 !important; color:#2a1c00 !important; }
+    .chip, .btn, .linkbtn { transition: none !important; }
+    .agent-box.collapsed .agent-steps .agent-step:nth-child(n+3) { display: none; }
+    .agent-toggle {
+      margin-top: 8px; width: 100%; border: 1px dashed #c7d2fe; background: #fff;
+      color: #4338ca; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 800;
+    }
+    @media (max-width: 520px) {
+      .card { border-radius: 18px; margin-bottom: 10px; }
+      .ticket { border-radius: 20px; }
+      .num { min-height: 34px; font-size: 11.5px; }
+      img.brand-org-logo, img.brand-game-logo { max-height: 40px; width: auto; }
+    }
+
   </style>
 </head>
 <body>
@@ -352,9 +411,9 @@
     <header class="ticket">
       <div class="ticket-ribbon">
         <div class="brand-lockup">
-          <img class="brand-org-logo" id="orgLogo" src="brand-cwl.png" alt="中国福利彩票" />
+          <img class="brand-org-logo" decoding="async" id="orgLogo" src="brand-cwl.png" alt="中国福利彩票" />
           <div class="brand-game-row">
-            <img class="brand-game-logo" id="brandLogo" src="brand-ssq.jpg" alt="双色球" />
+            <img class="brand-game-logo" decoding="async" id="brandLogo" src="brand-ssq.jpg" alt="双色球" />
             <div class="brand-copy">
               <div class="org"><span class="seal" id="orgSeal">福</span><span id="orgName">中国福利彩票</span></div>
               <h1 class="brand-name" id="brandName">双色球</h1>
@@ -402,12 +461,13 @@
           <div class="insight"><h4>邻号带</h4><div class="body"><div class="tags" id="neiTags"></div></div></div>
           <div class="insight wide"><h4>形态研判</h4><div class="body" id="shapeText">—</div></div>
         </div>
-        <div class="agent-box" id="agentBox">
+        <div class="agent-box collapsed" id="agentBox">
           <div class="agent-hd">
             <div class="agent-title"><span class="dot"></span>思考智能体 · 近60期详细分析</div>
             <button class="linkbtn" type="button" id="btnAgent" style="padding:6px 10px;font-size:12px;">重新分析60期</button>
           </div>
           <div class="agent-steps" id="agentSteps"></div>
+          <button class="agent-toggle" type="button" id="btnAgentToggle">展开完整近60期分析</button>
         </div>
       </div>
     </section>
@@ -1519,6 +1579,17 @@
     if (btnRefresh) btnRefresh.addEventListener("click", () => refreshDraws(true));
     const btnAgent = $("btnAgent");
     if (btnAgent) btnAgent.addEventListener("click", function () { runThinkingAgent(false); showToast("近60期分析已更新（未改你的策略）"); });
+
+    const btnAgentToggle = $("btnAgentToggle");
+    const agentBox = document.getElementById("agentBox") || document.querySelector(".agent-box");
+    if (btnAgentToggle && agentBox) {
+      btnAgentToggle.addEventListener("click", function () {
+        agentBox.classList.toggle("collapsed");
+        const collapsed = agentBox.classList.contains("collapsed");
+        btnAgentToggle.textContent = collapsed ? "展开完整近60期分析" : "收起分析";
+      });
+    }
+
 try {
       const saved = JSON.parse(localStorage.getItem("lottery_miniapp_hist_v2") || "[]");
       if (Array.isArray(saved)) state.history = saved;
