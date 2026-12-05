@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-brand="ssq">
 <head>
   <meta charset="UTF-8" />
-  <meta name="lottery-build" content="20261204-netfix2" />
+  <meta name="lottery-build" content="20261204-btn-refresh" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#c8102e" />
@@ -464,7 +464,7 @@
         <div class="agent-box collapsed" id="agentBox">
           <div class="agent-hd">
             <div class="agent-title"><span class="dot"></span>思考智能体 · 近60期详细分析</div>
-            <button class="linkbtn" type="button" id="btnAgent" style="padding:6px 10px;font-size:12px;">重新分析60期</button>
+            <button class="linkbtn" type="button" id="btnAgent" style="padding:6px 10px;font-size:12px;">刷新</button>
           </div>
           <div class="agent-steps" id="agentSteps"></div>
           <button class="agent-toggle" type="button" id="btnAgentToggle">展开完整近60期分析</button>
@@ -1655,7 +1655,7 @@
         showToast("分析失败，请稍后重试");
       } finally {
         b.disabled = false;
-        b.textContent = oldText || "重新分析60期";
+        b.textContent = oldText || "刷新";
       }
     });
 
