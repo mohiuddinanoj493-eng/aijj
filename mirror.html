@@ -1373,9 +1373,16 @@
     return true;
   }
 
+
   function parseDltHtml(html) {
-    const re = /<tr class="t_tr1">\s*(?:<!--[\s\S]*?-->)?\s*<td[^>]*>\s*(\d{5})\s*<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont4">(\d{1,2})<\/td>\s*<td class="cfont4">(\d{1,2})<\/td>[\s\S]*?<td[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*<\/td>/i;
-    const m = html.match(re);
+    // HTML table
+    let re = /<tr class="t_tr1">\s*(?:<!--[\s\S]*?-->)?\s*<td[^>]*>\s*(\d{5})\s*<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont2">(\d{1,2})<\/td>\s*<td class="cfont4">(\d{1,2})<\/td>\s*<td class="cfont4">(\d{1,2})<\/td>[\s\S]*?<td[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*<\/td>/i;
+    let m = html.match(re);
+    if (!m) {
+      // jina markdown / TSV: 26142 13 23 28 31 35 03 09 ... 2026-12-12
+      re = /(?:^|\n)(\d{5})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+[^\n]*?(\d{4}-\d{2}-\d{2})/;
+      m = html.match(re);
+    }
     if (!m) return null;
     const front = [m[2],m[3],m[4],m[5],m[6]].map(Number).sort((a,b)=>a-b);
     const back = [m[7],m[8]].map(Number).sort((a,b)=>a-b);
@@ -1386,8 +1393,13 @@
     };
   }
   function parseSsqHtml(html) {
-    const re = /<tr class="t_tr1">\s*(?:<!--[\s\S]*?-->)?\s*<td[^>]*>\s*(\d{5})\s*<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont4">(\d{1,2})<\/td>[\s\S]*?<td[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*<\/td>/i;
-    const m = html.match(re);
+    let re = /<tr class="t_tr1">\s*(?:<!--[\s\S]*?-->)?\s*<td[^>]*>\s*(\d{5})\s*<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont2">(\d{1,2})<\/td>\s*<td class="t_cfont4">(\d{1,2})<\/td>[\s\S]*?<td[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*<\/td>/i;
+    let m = html.match(re);
+    if (!m) {
+      // jina TSV: 26143 07 15 17 21 27 30 14 ... 2026-12-13
+      re = /(?:^|\n)(\d{5})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+(\d{1,2})\s+[^\n]*?(\d{4}-\d{2}-\d{2})/;
+      m = html.match(re);
+    }
     if (!m) return null;
     const front = [m[2],m[3],m[4],m[5],m[6],m[7]].map(Number).sort((a,b)=>a-b);
     const back = [Number(m[8])];
@@ -1402,6 +1414,7 @@
   }
   async function fetchTextViaProxies(url) {
     const proxies = [
+      (u) => "https://r.jina.ai/" + u,
       (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
       (u) => "https://corsproxy.io/?" + encodeURIComponent(u),
       (u) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u),
@@ -1409,10 +1422,13 @@
     let lastErr = null;
     for (const make of proxies) {
       try {
-        const r = await fetch(make(url), { cache: "no-store" });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        const r = await fetch(make(url), { cache: "no-store", signal: controller.signal });
+        clearTimeout(timer);
         if (!r.ok) throw new Error("HTTP " + r.status);
         const t = await r.text();
-        if (t && t.length > 200) return t;
+        if (t && t.length > 100) return t;
       } catch (e) { lastErr = e; }
     }
     throw lastErr || new Error("proxy fail");
@@ -1427,10 +1443,14 @@
     const dlt = parseDltHtml(dltHtml);
     const ssq = parseSsqHtml(ssqHtml);
     if (!dlt && !ssq) throw new Error("解析开奖失败");
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2,"0");
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     return {
       ok: true,
-      fetched_at: new Date().toISOString().slice(0,19).replace("T", " "),
-      dlt, ssq, errors: [],
+      fetched_at: stamp,
+      dlt, ssq,
+      errors: [!dlt && "大乐透解析失败", !ssq && "双色球解析失败"].filter(Boolean),
       source_mode: "browser-proxy"
     };
   }
@@ -1459,15 +1479,22 @@
       }
     } catch (e) {}
 
-    // 2) 浏览器直连公开开奖页（经 CORS 代理，适合 aijj.bbroot.com 静态站）
+    // 2) 浏览器直连公开开奖页（jina/代理），线上静态站主路径
     try {
       const data = await scrapeOnlineDraws();
-      setNetStatus("ok", "联网成功");
-      applyLotteryPayload(data, { when: data.fetched_at });
-      $("netBannerText").innerHTML = `<b>已自动联网开奖</b>（线上站点实时抓取）`;
-      if (manual) toast("已刷新最新开奖");
-      return true;
-    } catch (e) {}
+      if (data && (data.dlt || data.ssq)) {
+        setNetStatus("ok", "联网成功");
+        applyLotteryPayload(data, { when: data.fetched_at });
+        const dltLine = data.dlt ? `大乐透${data.dlt.period} ${data.dlt.nums}` : "";
+        const ssqLine = data.ssq ? `双色球${data.ssq.period} ${data.ssq.nums}` : "";
+        $("netBannerText").innerHTML = `<b>已自动联网开奖</b>　${dltLine}　${ssqLine}`;
+        if (manual) toast("已刷新最新开奖");
+        return true;
+      }
+    } catch (e) {
+      console.warn("scrape fail", e);
+      window.__SCRAPE_ERR__ = String(e && e.message || e);
+    }
 
     // 3) same-origin 缓存 json
     try {
@@ -1477,7 +1504,7 @@
         if (data && (data.dlt || data.ssq)) {
           setNetStatus("warn", "站点缓存");
           applyLotteryPayload(data, { when: data.fetched_at });
-          $("netBannerText").innerHTML = `<b>实时抓取暂不可用</b>，已用站点缓存开奖。`;
+          $("netBannerText").innerHTML = `<b>实时抓取暂不可用</b>${window.__SCRAPE_ERR__ ? "（"+window.__SCRAPE_ERR__+"）" : ""}，已用站点缓存开奖。可点「刷新开奖」重试。`;
           return true;
         }
       }
@@ -1544,7 +1571,7 @@
   run();
   fetchLatest(false);
   // 每 10 分钟自动静默刷新一次（仅在本地服务可用时有效）
-  setInterval(() => fetchLatest(false), 10 * 60 * 1000);
+  setInterval(() => fetchLatest(false), 5 * 60 * 1000);
 })();
 </script>
 </body>
